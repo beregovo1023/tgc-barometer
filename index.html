@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
 .it:last-child{border-bottom:0}
 .it b{display:block;font-size:15px}.it span{font-size:14px;color:var(--mute);display:block}
 .it em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.it.late em{color:#b45309;font-weight:700}
 .it.fresh{animation:glow 2.4s ease-out 2}
 .it.fresh b::before{content:"New ";color:var(--red);font-size:12px;font-weight:800}
 @keyframes glow{0%{background:light-dark(#fff3c4,#4a3d10)}100%{background:transparent}}
@@ -124,13 +125,14 @@ button{font:inherit;color:inherit}
     <div class="row" role="group" aria-label="Delay"><label>Send</label>
       <button class="chipb" data-d="0" aria-pressed="false">Now</button><button class="chipb" data-d="20" aria-pressed="true">In 20 s</button><button class="chipb" data-d="60" aria-pressed="false">In 1 min</button><button class="chipb" data-d="120" aria-pressed="false">In 2 min</button></div>
     <div class="kinds">
-      <button class="btn" data-k="voicemail">Voicemail</button><button class="btn" data-k="roster">Roster ending</button>
-      <button class="btn" data-k="dropped">Shift needs a carer</button><button class="btn" data-k="carer">Carer news</button>
+      <button class="btn" data-k="incident">Incident</button><button class="btn" data-k="voicemail">Voicemail</button>
+      <button class="btn" data-k="enquiry">New enquiry</button><button class="btn" data-k="registration">Registration received</button>
+      <button class="btn" data-k="dropped">Shift needs a carer</button><button class="btn" data-k="roster">Roster ending</button>
     </div>
     <div class="status" id="st" role="status"></div>
     <div class="row" style="margin:8px 0 0"><button class="chipb" id="snd" aria-pressed="true">Sound in app: on</button><button class="chipb" id="clr">Clear test items</button></div>
   </section>
-  <p class="foot">Phase 1 test version of the Coordinator Barometer. Later phases add enquiries, registrations, escalations and trends.</p>
+  <p class="foot">Phase 1 test version of the Coordinator Barometer. Later phases add escalations, exit forms, goal reviews and trends.</p>
 </main>
 <div class="mo" id="mo"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shh"></div>
@@ -146,46 +148,63 @@ let person=store.get('bar_person','pam'), delay=20, sound=store.get('bar_sound',
 let done=new Set(store.get('bar_done',[])), clearedAt=store.get('bar_cleared',0), live=[], seen=new Set();
 const NAMES={pam:'Pam',stephanie:'Stephanie'};
 const SEC=[
- {k:'voicemail',n:'Voicemails and missed calls',d:'Calls that came in for you',bg:'#fde8e8',fg:'#e03030',ic:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'},
- {k:'roster',n:'Roster running out',d:'Clients with no shifts after Sunday',bg:'#fdf1d8',fg:'#b7791f',ic:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l6 0"/>'},
+ {k:'incident',n:'Open incidents',d:'Reported for your clients and carers',bg:'#fde8e8',fg:'#e03030',ic:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/>'},
+ {k:'voicemail',n:'Voicemails and missed calls',d:'Calls that came in for you',bg:'#ece6f6',fg:'#7a3fa0',ic:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'},
+ {k:'enquiry',n:'New enquiries to contact',d:'Assigned to you, not yet contacted',bg:'#e0f2ef',fg:'#0f766e',ic:'<circle cx="10" cy="8" r="4"/><path d="M3 21c1.2-4 4-6 7-6s4.5 1 5.5 2.5"/><path d="M18 14v6M15 17h6"/>'},
+ {k:'registration',n:'Registrations',d:'Received to process, and waiting on families',bg:'#eef8d0',fg:'#4d7c0f',ic:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>'},
  {k:'dropped',n:'Shifts needing a carer',d:'Next 14 days, soonest first',bg:'#e6effb',fg:'#2563b0',ic:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6"/><path d="M17 15v6M14 18h6"/>'},
- {k:'carer',n:'Carer news for your clients',d:'Availability, leave and new starters',bg:'#eef8d0',fg:'#4d7c0f',ic:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'}];
+ {k:'roster',n:'Roster running out',d:'Clients with no shifts after Sunday',bg:'#fdf1d8',fg:'#b7791f',ic:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15h6"/>'}];
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
-const H=36e5;
+const H=36e5,D=24*H;
 function sample(){const t=Date.now(), p=person==='pam';return [
- {id:'s1',kind:'voicemail',title:p?'Voicemail: Joan Fairbairn':'Voicemail: Colin Burrows',body:'1:05 · “Just confirming the new carer starts Friday. Please ring me.”',data:{from:p?'Joan Fairbairn (client)':'Colin Burrows (client)',phone:'09 555 0173',secs:65},t:t-2.5*H},
- {id:'s2',kind:'roster',title:'Roster ends Sunday: Beverley Shaw',body:'No shifts booked after Sunday. Usual pattern: Mon, Wed, Fri afternoons, 9 h a week.',data:{client:'Beverley Shaw',hours:9},t:t-20*H},
- {id:'s3',kind:'roster',title:'Roster ends Sunday: Noel Hart',body:'No shifts booked after Sunday. Usual pattern: daily 30-minute medication check.',data:{client:'Noel Hart',hours:3.5},t:t-26*H},
- {id:'s4',kind:'roster',title:'Roster ends Sunday: Elsie Moon',body:'No shifts booked after Sunday. Usual pattern: Sat and Sun overnights.',data:{client:'Elsie Moon',hours:20},t:t-30*H},
+ {id:'i1',kind:'incident',title:p?'Fall in the bathroom: Ron Whitaker':'Fall in the bathroom: Colin Burrows',body:'Reported by Grace T. in her progress note. He was helped up and wasn’t hurt. Family not yet told.',data:{client:p?'Ron Whitaker':'Colin Burrows',carer:'Grace T.',raised:'Progress note (Quality Monitor)',status:'Open',escalated:true},t:t-9*D},
+ {id:'i2',kind:'incident',title:'Medication missed: Ivy Tamihana',body:'Blister pack found unopened at the evening visit. Reported by Ana L.',data:{client:'Ivy Tamihana',carer:'Ana L.',raised:'Phone call to the office',status:'In progress',escalated:false},t:t-3*D},
+ {id:'s1',kind:'voicemail',title:p?'Voicemail: Joan Fairbairn':'Voicemail: Shirley Bain',body:'1:05 · “Just confirming the new carer starts Friday. Please ring me.”',data:{from:p?'Joan Fairbairn (client)':'Shirley Bain (client)',phone:'09 555 0173',secs:65},t:t-2.5*H},
+ {id:'e1',kind:'enquiry',title:'New enquiry: Karen Price',body:'Daytime care for her mother in Remuera. Wants to start as soon as possible.',data:{phone:'021 555 0101',care:'Elderly care · Daytime',suburb:'Remuera',source:'Website',timeframe:'ASAP'},t:t-9*D},
+ {id:'e2',kind:'enquiry',title:'New enquiry: Mark Liddell',body:'Overnight care for his father in Howick, starting in 1–2 weeks.',data:{phone:'027 555 0164',care:'Overnight care',suburb:'Howick',source:'Phone',timeframe:'1–2 weeks'},t:t-20*H},
+ {id:'r1',kind:'registration',title:'Received: Helen Dart for her mother, Joyce',body:'Form submitted with all pages. Ready for you to set up the service.',data:{stage:'received',family:'Helen Dart (daughter)',progress:'Complete, PDF on the enquiry'},t:t-14*D},
+ {id:'r2',kind:'registration',title:'Waiting on family: Graham Pike’s daughter',body:'Opened 3 times, stopped at page 4 of 8. Last seen 6 days ago.',data:{stage:'waiting',family:'Lisa Pike (daughter)',progress:'Page 4 of 8',phone:'022 555 0137'},t:t-6*D},
  {id:'s5',kind:'dropped',title:'Needs a carer: Sat 12 Dec, 9pm–7am',body:'Overnight for Elsie Moon. Usual carer on leave. 2 carers nearby are free.',data:{client:'Elsie Moon'},t:t-5*H},
  {id:'s6',kind:'dropped',title:'Needs a carer: Thu 10 Dec, 2–4pm',body:'Outing for Graham Pike. Not yet assigned.',data:{client:'Graham Pike'},t:t-29*H},
- {id:'s7',kind:'carer',title:'Back from leave: Mere H.',body:'Available again from Monday, mornings in Ponsonby and Grey Lynn. Has worked with Noel Hart.',data:{carer:'Mere H.',client:'Noel Hart'},t:t-8*H}]}
-function all(){return [...live,...sample()].filter(e=>!done.has(String(e.id))&&!(String(e.id)[0]!=='s'&&e.t<clearedAt)).sort((a,b)=>b.t-a.t)}
+ {id:'s2',kind:'roster',title:'Roster ends Sunday: Beverley Shaw',body:'No shifts booked after Sunday. Usual pattern: Mon, Wed, Fri afternoons, 9 h a week.',data:{client:'Beverley Shaw',hours:9},t:t-20*H},
+ {id:'s3',kind:'roster',title:'Roster ends Sunday: Noel Hart',body:'No shifts booked after Sunday. Usual pattern: daily 30-minute medication check.',data:{client:'Noel Hart',hours:3.5},t:t-26*H},
+ {id:'s4',kind:'roster',title:'Roster ends Sunday: Elsie Moon',body:'No shifts booked after Sunday. Usual pattern: Sat and Sun overnights.',data:{client:'Elsie Moon',hours:20},t:t-30*H}]}
+const KINDS=SEC.map(s=>s.k);
+function all(){const rank=e=>e.kind==='registration'&&e.data&&e.data.stage==='received'?0:1;
+ return [...live,...sample()].filter(e=>KINDS.includes(e.kind)&&!done.has(String(e.id))&&!(!/^[a-z]\d$/.test(String(e.id))&&e.t<clearedAt)).sort((a,b)=>rank(a)-rank(b)||b.t-a.t)}
+const late=e=>(e.kind==='enquiry'&&Date.now()-e.t>D)||(e.kind==='incident'&&Date.now()-e.t>2*D)||(e.kind==='registration'&&e.data&&e.data.stage==='received'&&Date.now()-e.t>2*D);
 
 function header(){const h=new Date().getHours();$('hello').firstChild.nodeValue=(h<12?'Good morning, ':h<17?'Good afternoon, ':'Good evening, ')+NAMES[person];
  $('today').textContent=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
- const L=all();const vm=L.filter(e=>e.kind==='voicemail').length, gaps=L.filter(e=>e.kind==='dropped').length;
- $('lede').textContent=`${vm} call${vm===1?'':'s'} to return and ${gaps} shift${gaps===1?'':'s'} without a carer.`;
+ const L=all(),c=k=>L.filter(e=>e.kind===k).length,pl=(n,w)=>n+' '+w+(n===1?'':'s');
+ $('lede').textContent=`${pl(c('incident'),'open incident')}, ${pl(c('voicemail'),'call')} to return and ${pl(c('enquiry'),'new enquiry').replace('enquirys','enquiries')} to contact.`;
  const d0=new Date();let w='';const sun=(7-d0.getDay())%7;
  for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const after=i>sun;const gap=!after&&(d.getDay()===4||d.getDay()===6);
   w+=`<div class="day${after?' off':''}${gap?' gap':''}" style="--f:${gap?70:100}%">${d.toLocaleDateString('en-NZ',{weekday:'short'})}<b>${d.getDate()}</b><i></i></div>`}
- $('week').innerHTML=w;const r=L.filter(e=>e.kind==='roster').length;
- $('hz').textContent=`Roster ends Sunday for ${r} client${r===1?'':'s'}`;$('hzt').textContent=r?'Faded days have no shifts booked yet':'';}
-let openSec=store.get('bar_open',['voicemail']);
+ $('week').innerHTML=w;const r=c('roster');
+ $('hz').textContent=`Roster ends Sunday for ${pl(r,'client')}`;$('hzt').textContent=r?'Faded days have no shifts booked yet':'';}
+let openSec=store.get('bar_open2',['incident']);
 function render(){header();const L=all();
- $('secs').innerHTML=SEC.map(s=>{const l=L.filter(e=>e.kind===s.k), nw=l.filter(e=>e.fresh).length;
-  return`<section class="sec${openSec.includes(s.k)?' open':''}" data-s="${s.k}"><button class="sh" aria-expanded="${openSec.includes(s.k)}"><span class="ic" style="background:${s.bg}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${s.fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.ic}</svg></span><span><b>${s.n}</b><span>${nw?nw+' new · ':''}${s.d}</span></span><span class="ct${nw?' new':''}">${l.length}</span></button>
-  <div class="items">${l.length?l.map(e=>`<button class="it${e.fresh?' fresh':''}" data-id="${esc(e.id)}"><span><b>${esc(e.title)}</b><span>${esc(e.body)}</span></span><em>${ago(e.t)}</em></button>`).join(''):'<div class="it" style="cursor:default"><span>Nothing here right now.</span></div>'}</div></section>`}).join('');}
+ $('secs').innerHTML=SEC.map(s=>{const l=L.filter(e=>e.kind===s.k), nw=l.filter(e=>e.fresh).length, lt=l.filter(late).length;
+  const sub=nw?nw+' new · ':lt?lt+' waiting too long · ':'';
+  return`<section class="sec${openSec.includes(s.k)?' open':''}" data-s="${s.k}"><button class="sh" aria-expanded="${openSec.includes(s.k)}"><span class="ic" style="background:${s.bg}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${s.fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.ic}</svg></span><span><b>${s.n}</b><span>${sub}${l.length?s.d:'Nothing to do'}</span></span><span class="ct${nw||(s.k==='incident'&&l.length)?' new':''}">${l.length}</span></button>
+  <div class="items">${l.length?l.map(e=>`<button class="it${e.fresh?' fresh':''}${late(e)?' late':''}" data-id="${esc(e.id)}"><span><b>${esc(e.title)}</b><span>${esc(e.body)}</span></span><em>${ago(e.t)}</em></button>`).join(''):'<div class="it" style="cursor:default"><span>Nothing here right now.</span></div>'}</div></section>`}).join('');}
 
-function sheet(e){const d=e.data||{},why={voicemail:d.secs?'Transcript: '+e.body.split('·').slice(1).join('·').trim():'They called but did not leave a message.',roster:e.body+' The family expects care to continue.',dropped:e.body,carer:e.body}[e.kind];
- const rows=e.kind==='voicemail'?[['From',d.from],['Phone',d.phone],['Length',d.secs?Math.floor(d.secs/60)+':'+String(d.secs%60).padStart(2,'0'):'No message'],['Client',d.client||'–']]:[['Client',d.client||'–'],e.kind==='carer'?['Carer',d.carer]:['Hours a week',d.hours||'–']];
- const act={voicemail:'Call back',roster:'Roster next week',dropped:'Find a carer',carer:'Offer shifts'}[e.kind];
- $('sheet').innerHTML=`<div class="grab"></div><h3 id="shh">${esc(e.title)}</h3><div class="why">${esc(why)}</div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Received</dt><dd>${ago(e.t)}</dd></dl>
- <div class="acts"><button class="btn p" id="sa">${act}</button><button class="btn s" id="sd">Mark handled</button><button class="btn s" id="sx">Close</button></div>`;
+function sheet(e){const d=e.data||{},k=e.kind,stage=d.stage;
+ const why=k==='voicemail'?(d.secs?'Transcript: '+e.body.split('·').slice(1).join('·').trim():'They called but did not leave a message.'):k==='roster'?e.body+' The family expects care to continue.':e.body;
+ const rows={incident:[['Client',d.client],['Carer',d.carer],['Reported by',d.raised],['Status',d.status],['Escalated',d.escalated?'Yes, to David':'No']],
+  voicemail:[['From',d.from],['Phone',d.phone],['Length',d.secs?Math.floor(d.secs/60)+':'+String(d.secs%60).padStart(2,'0'):'No message'],['Client',d.client||'–']],
+  enquiry:[['Phone',d.phone],['Care',d.care],['Suburb',d.suburb],['Timeframe',d.timeframe],['Source',d.source]],
+  registration:[['Family',d.family],['Stage',stage==='received'?'Received, to process':'Waiting on the family'],['Progress',d.progress]],
+  dropped:[['Client',d.client||'–']],roster:[['Client',d.client||'–'],['Hours a week',d.hours||'–']]}[k]||[];
+ const act={incident:'Open in monday.com',voicemail:'Call back',enquiry:'Call',registration:stage==='received'?'Open in monday.com':'Call to help finish',dropped:'Find a carer',roster:'Roster next week'}[k];
+ const msg={incident:'In the live version this opens the incident on monday.com, where it is closed with a written resolution.',voicemail:'Call '+(d.phone||'')+'. In the live version this opens your Zoom Phone.',enquiry:'Call '+(d.phone||'')+'. In the live version this opens your Zoom Phone, then marks the enquiry as contacted.',registration:stage==='received'?'In the live version this opens the registration on monday.com.':'Call '+(d.phone||'')+' to help them finish the form.',dropped:'In the live version this shows a shortlist of free carers, then opens ShiftCare to assign.',roster:'In the live version this opens the client’s roster in ShiftCare.'}[k];
+ $('sheet').innerHTML=`<div class="grab"></div><h3 id="shh">${esc(e.title)}</h3><div class="why">${esc(why)}</div><dl>${rows.filter(r=>r[1]!=null).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>${k==='enquiry'?'Enquired':'Received'}</dt><dd>${ago(e.t)}</dd></dl>
+ <div class="acts"><button class="btn p" id="sa">${act}</button>${k==='incident'?'':'<button class="btn s" id="sd">Mark handled</button>'}<button class="btn s" id="sx">Close</button></div>`;
  $('mo').classList.add('on');$('sheet').classList.add('on');
  $('sx').onclick=closeSheet;
- $('sd').onclick=()=>{done.add(String(e.id));store.set('bar_done',[...done]);closeSheet();render();toast('Marked as handled.')};
- $('sa').onclick=()=>toast(e.kind==='voicemail'?'Call '+(d.phone||'')+'. In the live version this opens your Zoom Phone.':e.kind==='dropped'?'In the live version this runs the resource-gap shortlist.':'In the live version this opens ShiftCare.');}
+ if($('sd'))$('sd').onclick=()=>{done.add(String(e.id));store.set('bar_done',[...done]);closeSheet();render();toast('Marked as handled.')};
+ $('sa').onclick=()=>toast(msg);}
 function closeSheet(){$('mo').classList.remove('on');$('sheet').classList.remove('on')}
 let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3500)}
 
@@ -248,7 +267,7 @@ $('clr').onclick=()=>{clearedAt=Date.now();store.set('bar_cleared',clearedAt);do
 
 /* lists */
 $('secs').addEventListener('click',e=>{const it=e.target.closest('.it[data-id]');if(it){openId(it.dataset.id);return}
- const sh=e.target.closest('.sh');if(sh){const k=sh.parentElement.dataset.s;openSec=openSec.includes(k)?openSec.filter(x=>x!==k):[...openSec,k];store.set('bar_open',openSec);render()}});
+ const sh=e.target.closest('.sh');if(sh){const k=sh.parentElement.dataset.s;openSec=openSec.includes(k)?openSec.filter(x=>x!==k):[...openSec,k];store.set('bar_open2',openSec);render()}});
 function openId(id){const e=all().find(x=>String(x.id)===String(id));if(e){e.fresh=false;sheet(e)}}
 $('mo').onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('click',unlock,{once:true});
