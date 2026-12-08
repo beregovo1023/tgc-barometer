@@ -234,16 +234,21 @@ function tags(e){const s=st(e),o=[];
  const d=e.data||{};if(d.match==='enquiry')o.push('<span class="tag star">★ Pending enquiry</span>');else if(d.match==='carer')o.push('<span class="tag">Carer</span>');else if(d.match==='client'||d.match==='family')o.push('<span class="tag">Client</span>');if(d.by&&d.by!=='not recorded')o.push(`<span class="tag">By ${esc(d.by)}</span>`);if(d.coord)o.push(`<span class="tag">${esc(d.coord)}</span>`);if(d.person&&d.person!=='No one')o.push(`<span class="tag">${esc(d.person)}</span>`);
  return o.join('')}
 const LBL={back:'Back',caller:'Who',phone:'Phone',line:'Line',calls:'Calls',last:'Last call',left:'Left',length:'Length',transcript:'Transcript',when:'Shift',where:'Where',by:'Cancelled by',reason:'Reason',client:'Client',carer:'Carer',coord:'Coordinator',person:'Person',status:'Status',care:'Care',region:'Where',family:'Family',progress:'Progress',opens:'Times opened',type:'Type'};
+// Phone numbers open Zoom (the zoomphonecall link starts a call in the Zoom desktop or phone app)
+const e164=n=>{let d=String(n||'').replace(/\D/g,'');if(d.length<7)return '';if(d.startsWith('64')||d.startsWith('61'))return '+'+d;return (MARKET==='NZ'?'+64':'+61')+d.replace(/^0+/,'')};
+const zoomUrl=n=>{const x=e164(n);return x?'zoomphonecall://'+encodeURIComponent(x).replace('%2B','+'):''};
 function sheet(e){const s=SEC.find(x=>x.k===e.kind)||{},d=e.data||{},S=st(e),mine=S.taken_by===actor;
  const rows=Object.keys(LBL).filter(k=>d[k]!=null&&d[k]!=='').map(k=>[LBL[k],d[k]]);
  if(S.resolved_by)rows.push(['Resolved',`${S.resolved_by} at ${hm(S.resolved_at)}${S.outcome?' · '+S.outcome:''}${S.note?' · '+S.note:''}`]);else if(S.taken_by)rows.push(['Taken by',`${S.taken_by} at ${hm(S.taken_at)}`]);
  let btn='';
  if(!S.resolved_by){btn+=mine?'<button class="btn s" id="srel">Release</button>':`<button class="btn p" id="stake">${S.taken_by?'Take it over':'Take it'}</button>`;btn+='<button class="btn s" id="sres">Resolve</button>'}
  else btn+='<button class="btn s" id="sreo">Reopen</button>';
+ const zu=zoomUrl(d.phone);if(zu)btn=`<a class="btn p" id="scall" href="${esc(zu)}">Call ${esc(d.phone)} in Zoom</a>`+btn.replace('class="btn p" id="stake"','class="btn s" id="stake"');
  if(e.link)btn+=`<a class="btn s" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(s.act||'Open in monday.com')}</a>`;
- $('sheet').innerHTML=`<div class="grab"></div><h3 id="shh">${esc(e.title)}</h3><div class="why">${esc(e.body||'')}</div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Came in</dt><dd>${ago(Date.parse(e.opened_at))}</dd></dl><div id="resw"></div><div class="acts">${btn}<button class="btn s" id="sx">Close</button></div>`;
+ $('sheet').innerHTML=`<div class="grab"></div><h3 id="shh">${esc(e.title)}</h3><div class="why">${esc(e.body||'')}</div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${a==='Phone'&&zu?`<a href="${esc(zu)}">${esc(b)}</a>`:esc(b)}</dd>`).join('')}<dt>Came in</dt><dd>${ago(Date.parse(e.opened_at))}</dd></dl><div id="resw"></div><div class="acts">${btn}<button class="btn s" id="sx">Close</button></div>`;
  $('mo').classList.add('on');$('sheet').classList.add('on');
  $('sx').onclick=closeSheet;const key=e.item_key;
+ if($('scall'))$('scall').addEventListener('click',()=>{if(!S.taken_by&&!S.resolved_by)setState(key,'take',{},'Calling in Zoom. You’ve taken it, so the team sees you’re on it.')});
  if($('stake'))$('stake').onclick=()=>setState(key,'take',{},'You’ve taken it. The team sees you’re on it.');
  if($('srel'))$('srel').onclick=()=>setState(key,'release',{},'Released back to the team.');
  if($('sreo'))$('sreo').onclick=()=>setState(key,'reopen',{},'Reopened.');
