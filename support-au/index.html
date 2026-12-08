@@ -137,14 +137,20 @@ const store={get(k,d){try{const v=localStorage.getItem('bar-'+MARKET+'-'+k);retu
 const H=36e5,D=24*H;
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const hm=iso=>new Date(iso).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit',timeZone:TZ});
-const I={phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',addp:'<circle cx="10" cy="8" r="4"/><path d="M3 21c1.2-4 4-6 7-6s4.5 1 5.5 2.5"/><path d="M18 14v6M15 17h6"/>',clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',hand:'<path d="M4 12h10l-3-3M20 12H10l3 3"/>'};
+const I={phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',addp:'<circle cx="10" cy="8" r="4"/><path d="M3 21c1.2-4 4-6 7-6s4.5 1 5.5 2.5"/><path d="M18 14v6M15 17h6"/>',clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',hand:'<path d="M4 12h10l-3-3M20 12H10l3 3"/>',vm:'<circle cx="6.5" cy="12" r="3.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M6.5 15.5h11"/>',miss:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M16 3l5 5M21 3l-5 5"/>',gap:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2"/>',cxl:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 13.5l4 4M14 13.5l-4 4"/>'};
+document.head.insertAdjacentHTML('beforeend','<style>.it.star{border-left:4px solid #d97706;background:light-dark(#fff8eb,#2a2110)}.tag.star{background:#fde7c2;color:#8a4b00}</style>');
 // Live sections. More arrive as their feeds are connected (listed under "Coming next").
 const SEC=[
+ {k:'missed',band:'Calls',n:'Missed calls',d:'Not answered, no voicemail, not called back yet',bg:'#fde8e8',fg:'#b42318',ic:I.miss,late:H/2,act:'Open record',outs:['Called back','Left a message','No call needed']},
+ {k:'voicemail',n:'Voicemails',d:'Left on the main lines in the last 3 days, with transcript',bg:'#f1e9fb',fg:'#6d28d9',ic:I.vm,late:H,act:'Open record',outs:['Called back','Dealt with','Passed to coordinator','No action needed']},
+ {k:'gap',band:'Shifts',n:'Shifts with no carer',d:'Starting in the next 48 hours',bg:'#fff1dc',fg:'#b45309',ic:I.gap,late:2*H,act:'Open in ShiftCare',outs:['Carer found','Passed to coordinator','Shift cancelled']},
+ {k:'cancelled',n:'Cancellations',d:'Cancelled in the last 48 hours, by client or carer',bg:'#eef1f5',fg:'#475467',ic:I.cxl,late:4*H,act:'Open in ShiftCare',outs:['Noted','Coordinator told','Rebooked']},
  {k:'unassigned',band:'Needs an owner',n:'Enquiries waiting on Support',d:'Unassigned, or with Support, still at an early status',bg:'#e0f2ef',fg:'#0f766e',ic:I.addp,late:D,act:'Open in monday.com',outs:['Contacted','Passed to coordinator','Not a real enquiry']},
  {k:'handover',n:'Handovers from carers',d:'Concerns raised in progress notes, last 48 hours',bg:'#e6effb',fg:'#2563b0',ic:I.hand,late:12*H,outs:['Done','Passed to coordinator','No action needed']},
  {k:'waiting',band:'Chasing',n:'Registrations waiting on families',d:'Opened or started, not finished, quiet for 2+ days',bg:'#eef8d0',fg:'#4d7c0f',ic:I.clip,late:5*D,act:'Open the enquiry',outs:['Called, family will finish','Left a message','Family not going ahead']}];
-const SOON='Coming next: carers not confirmed (arrival check), calls and voicemails on the main lines, shifts needing a carer in the next 48 hours, missing progress notes, and carer onboarding paperwork.';
-let items=[], state={}, seenKeys=new Set(store.get('seen',[])), access=null, actor=store.get('actor',''), openSec=store.get('open',['unassigned','handover']);
+const SOON='Coming next: carers not confirmed (arrival check), missing progress notes, and carer onboarding paperwork.';
+let items=[], state={}, seenKeys=new Set(store.get('seen',[])), access=null, actor=store.get('actor',''), openSec=store.get('open',['missed','voicemail','gap','unassigned','handover']);
+{const kn=store.get('secs',null);if(kn){for(const k of ['missed','voicemail','gap'])if(!kn.includes(k)&&!openSec.includes(k))openSec.push(k);store.set('open',openSec)}store.set('secs',SEC.map(x=>x.k))}
 const st=e=>state[e.item_key]||{};
 const late=e=>{const s=SEC.find(x=>x.k===e.kind);return !st(e).resolved_by&&s&&Date.now()-Date.parse(e.opened_at)>s.late};
 
@@ -204,24 +210,26 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&access){l
 $('refresh').onclick=()=>{load();toast('Refreshed.')};
 
 /* ---------- screen ---------- */
+const star=e=>(e.data||{}).match==='enquiry'?1:0;
 function render(){
  $('today').textContent=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});
  const open=items.filter(e=>!st(e).resolved_by),c=k=>open.filter(e=>e.kind===k).length,lt=open.filter(late).length;
- $('lede').textContent=open.length?`${open.length} open item${open.length===1?'':'s'}${lt?`, ${lt} waiting too long`:''}. ${c('handover')} handover${c('handover')===1?'':'s'}, ${c('unassigned')} enquir${c('unassigned')===1?'y':'ies'} and ${c('waiting')} registration${c('waiting')===1?'':'s'} to chase.`:'Nothing waiting right now.';
+ const pl=(n,a,b)=>n+' '+(n===1?a:b),cb=open.filter(e=>(e.data||{}).match==='enquiry').length;
+ $('lede').textContent=open.length?`${pl(open.length,'open item','open items')}${lt?`, ${lt} waiting too long`:''}.${cb?` ${pl(cb,'enquiry is','enquiries are')} calling back.`:''} ${pl(c('missed')+c('voicemail'),'call','calls')} to return, ${pl(c('gap'),'shift','shifts')} with no carer, ${pl(c('handover'),'handover','handovers')}, ${pl(c('unassigned'),'enquiry','enquiries')} and ${pl(c('waiting'),'registration','registrations')} to chase.`:'Nothing waiting right now.';
  let h='';
- for(const s of SEC){const all=items.filter(e=>e.kind===s.k).sort((a,b)=>(st(a).resolved_by?1:0)-(st(b).resolved_by?1:0)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
+ for(const s of SEC){const all=items.filter(e=>e.kind===s.k).sort((a,b)=>(st(a).resolved_by?1:0)-(st(b).resolved_by?1:0)||(star(b)-star(a))||Date.parse(b.opened_at)-Date.parse(a.opened_at));
   const l=all.filter(e=>!st(e).resolved_by||Date.now()-Date.parse(st(e).resolved_at)<D),o=all.filter(e=>!st(e).resolved_by),nw=o.filter(e=>e.fresh).length,lt2=o.filter(late).length,untaken=o.filter(e=>!st(e).taken_by).length;
   if(s.band)h+=`<div class="band">${s.band}</div>`;
   const sub=(nw?nw+' new · ':lt2?lt2+' waiting too long · ':o.length&&untaken<o.length?untaken+' not taken · ':'')+(o.length?s.d:'Nothing to do');
   h+=`<section class="sec${openSec.includes(s.k)?' open':''}" data-s="${s.k}"><button class="sh" aria-expanded="${openSec.includes(s.k)}"><span class="ic" style="background:${s.bg}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${s.fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.ic}</svg></span><span><b>${s.n}</b><span>${sub}</span></span><span class="ct${nw?' new':''}">${o.length}</span></button>
-  <div class="items">${l.length?l.map(e=>`<button class="it${e.fresh?' fresh':''}${late(e)?' late':''}${st(e).resolved_by?' done':''}" data-k="${esc(e.item_key)}"><span><b>${esc(e.title)}</b><span class="bd">${esc(String(e.body||'').replace(/^TYPE:.*\n/,'').replace(/SUMMARY:\s*/,''))}</span>${tags(e)}</span><em>${ago(Date.parse(e.opened_at))}</em></button>`).join(''):'<div class="empty">Nothing here right now.</div>'}</div></section>`}
+  <div class="items">${l.length?l.map(e=>`<button class="it${star(e)?' star':''}${e.fresh?' fresh':''}${late(e)?' late':''}${st(e).resolved_by?' done':''}" data-k="${esc(e.item_key)}"><span><b>${esc(e.title)}</b><span class="bd">${esc(String(e.body||'').replace(/^TYPE:.*\n/,'').replace(/SUMMARY:\s*/,''))}</span>${tags(e)}</span><em>${ago(Date.parse(e.opened_at))}</em></button>`).join(''):'<div class="empty">Nothing here right now.</div>'}</div></section>`}
  $('secs').innerHTML=h;$('soon').textContent=SOON}
 function tags(e){const s=st(e),o=[];
  if(s.resolved_by)o.push(`<span class="tag ok">✓ ${esc(s.resolved_by)} ${hm(s.resolved_at)}${s.outcome?' · '+esc(s.outcome):''}</span>`);
  else if(s.taken_by)o.push(`<span class="tag mine">${s.taken_by===actor?'You’re on it':esc(s.taken_by)+' is on it'}</span>`);
- const d=e.data||{};if(d.coord)o.push(`<span class="tag">${esc(d.coord)}</span>`);if(d.person&&d.person!=='No one')o.push(`<span class="tag">${esc(d.person)}</span>`);
+ const d=e.data||{};if(d.match==='enquiry')o.push('<span class="tag star">★ Pending enquiry</span>');else if(d.match==='carer')o.push('<span class="tag">Carer</span>');else if(d.match==='client'||d.match==='family')o.push('<span class="tag">Client</span>');if(d.by&&d.by!=='not recorded')o.push(`<span class="tag">By ${esc(d.by)}</span>`);if(d.coord)o.push(`<span class="tag">${esc(d.coord)}</span>`);if(d.person&&d.person!=='No one')o.push(`<span class="tag">${esc(d.person)}</span>`);
  return o.join('')}
-const LBL={client:'Client',carer:'Carer',coord:'Coordinator',person:'Person',status:'Status',care:'Care',region:'Where',phone:'Phone',family:'Family',progress:'Progress',opens:'Times opened',type:'Type'};
+const LBL={caller:'Who',phone:'Phone',line:'Line',calls:'Calls',last:'Last call',left:'Left',length:'Length',transcript:'Transcript',when:'Shift',where:'Where',by:'Cancelled by',reason:'Reason',client:'Client',carer:'Carer',coord:'Coordinator',person:'Person',status:'Status',care:'Care',region:'Where',family:'Family',progress:'Progress',opens:'Times opened',type:'Type'};
 function sheet(e){const s=SEC.find(x=>x.k===e.kind)||{},d=e.data||{},S=st(e),mine=S.taken_by===actor;
  const rows=Object.keys(LBL).filter(k=>d[k]!=null&&d[k]!=='').map(k=>[LBL[k],d[k]]);
  if(S.resolved_by)rows.push(['Resolved',`${S.resolved_by} at ${hm(S.resolved_at)}${S.outcome?' · '+S.outcome:''}${S.note?' · '+S.note:''}`]);else if(S.taken_by)rows.push(['Taken by',`${S.taken_by} at ${hm(S.taken_at)}`]);
