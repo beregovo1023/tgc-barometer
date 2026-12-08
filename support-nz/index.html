@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Support NZ</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Support NZ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Barometer, live Support queue for one market (NZ). Same look as the test app; real data, signed in. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#0b1424);--panel:light-dark(#fff,#13203a);--ink:light-dark(#1f2937,#e6ecf5);--mute:light-dark(#5b6472,#9aa8bd);--line:light-dark(#e3e8f0,#24344f);--chip:light-dark(#eef3fa,#1b2b47);--brand:#0f5a52;--blue:light-dark(#2563b0,#6aa5ec);--red:#e03030;--lime:#aadc00;--amber:#f5a800}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;text-wrap:balance}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.bar4{display:flex;height:6px}.bar4 span{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--brand);color:#fff;padding-top:env(safe-area-inset-top)}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 0 6px;flex-wrap:wrap}
+.hd h1{font-size:26px;line-height:1.15;flex:1}
+.hd small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}
+.bell{border:0;border-radius:999px;padding:9px 14px;min-height:44px;font-weight:700;font-size:14px;cursor:pointer;background:var(--red);color:#fff;white-space:nowrap}
+.bell.on{background:rgba(255,255,255,.16)}
+.lede{margin:4px 0 16px;opacity:.92}
+.who{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.band{font-size:13px;font-weight:800;color:var(--mute);margin:20px 4px 4px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.sh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px;cursor:pointer}
+.sh:focus-visible{outline:3px solid var(--blue)}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.sh b{display:block;font-size:17px}.sh>span>span{font-size:14px;color:var(--mute)}
+.ct{font-size:28px;font-weight:800;min-width:36px;text-align:right}.ct.new{color:var(--red)}
+.items{display:none;border-top:1px solid var(--line)}.sec.open .items{display:block}
+.it{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.it:last-child{border-bottom:0}.it:focus-visible{outline:3px solid var(--blue)}
+.it b{display:block;font-size:15px}.it .bd{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.it.late em{color:#b45309;font-weight:700}.it.done{opacity:.6}
+.it.fresh{animation:glow 2.4s ease-out 2}@keyframes glow{0%{background:light-dark(#fff3c4,#4a3d10)}100%{background:transparent}}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin:4px 6px 0 0;background:var(--chip)}
+.tag.ok{background:light-dark(#eef8d0,#24360a);color:light-dark(#3f6212,#cdeb7a)}.tag.mine{background:light-dark(#e6effb,#1f3a66);color:var(--blue)}
+.empty{padding:14px;color:var(--mute);font-size:15px}
+.soon{font-size:14px;color:var(--mute);margin:18px 4px 0}
+.foot{font-size:13px;color:var(--mute);padding:14px 2px calc(30px + env(safe-area-inset-bottom));display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.foot button{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0}
+.mo{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:30;display:none}.mo.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--panel);border-radius:20px 20px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;transform:translateY(105%);transition:transform .25s;max-height:88vh;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sheet h3{font-size:20px;line-height:1.25}
+.why{background:var(--chip);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:15px;white-space:pre-wrap}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0 0 12px}
+.sheet dt{color:var(--mute)}.sheet dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;min-height:44px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--red);color:#fff}.btn.s{background:var(--chip);color:var(--ink)}
+.outs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chipb{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px;cursor:pointer}
+.note{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1a3f7a;color:#fff;border-radius:12px;padding:12px 16px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;font-size:15px;max-width:calc(100% - 24px)}
+.toast.on{opacity:1}@media(min-width:900px){.toast{left:auto;right:24px;transform:none}}
+.gate{position:fixed;inset:0;z-index:50;background:var(--brand);display:grid;place-items:center;padding:16px;overflow:auto}
+.gc{background:var(--panel);color:var(--ink);border-radius:20px;width:min(420px,100%);padding:24px 22px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.gc h2{font-size:24px}.gc p{color:var(--mute);margin:6px 0 16px;font-size:15px}
+.gc label{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+.gc input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gc input.code{letter-spacing:10px;text-align:center;font-size:24px;font-weight:700}
+.gc .btn{width:100%;justify-content:center;margin-top:14px}
+.gc .err{color:var(--red);font-size:14px;min-height:20px;margin-top:6px}
+.people{display:grid;gap:8px;margin-top:8px}.people .btn{margin:0}
+.inst{background:var(--panel);border:2px solid var(--blue);border-radius:16px;padding:16px;margin:14px 0}
+.inst ol{margin:8px 0 0;padding-left:22px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar4" aria-hidden="true"><span style="background:#2563b0"></span><span style="background:#e03030"></span><span style="background:#aadc00"></span><span style="background:#f5a800"></span></div>
+  <div class="wrap">
+    <div class="hd"><h1 id="hello">Support NZ<small id="today"></small></h1><button class="who" id="who" hidden></button><button class="bell" id="bell">Turn on alerts</button></div>
+    <p class="lede" id="lede">Loading…</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="inst" id="inst" hidden><b>Get alerts on this iPhone:</b><ol><li>Tap Share, then <b>Add to Home Screen</b>.</li><li>Open <b>Support NZ</b> from the Home Screen and tap <b>Turn on alerts</b>.</li></ol></div>
+  <div id="secs"></div>
+  <p class="soon" id="soon"></p>
+  <div class="foot"><span>Barometer · Support NZ · updates every 10 minutes</span><span><button id="refresh">Refresh</button> &nbsp; <button id="out">Sign out</button></span></div>
+</main>
+<div class="mo" id="mo"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shh"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="gate" id="gate">
+  <form class="gc" id="gf" novalidate>
+    <div class="bar4" style="border-radius:4px;overflow:hidden;margin-bottom:16px" aria-hidden="true"><span style="background:#2563b0"></span><span style="background:#e03030"></span><span style="background:#aadc00"></span><span style="background:#f5a800"></span></div>
+    <div id="g1">
+      <h2>Sign in to Support NZ</h2>
+      <p>We’ll email a 6-digit code to the team inbox.</p>
+      <label for="ge">Team email</label>
+      <input id="ge" type="email" autocomplete="email" inputmode="email" value="support@thegoodcompanion.co.nz">
+      <div class="err" id="gerr" role="alert"></div>
+      <button class="btn p" type="submit" id="gb1">Email me a code</button>
+    </div>
+    <div id="g2" hidden>
+      <h2>Enter your code</h2>
+      <p id="g2p"></p>
+      <label for="gcode">6-digit code</label>
+      <input id="gcode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <div class="err" id="gerr2" role="alert"></div>
+      <button class="btn p" type="submit" id="gb2">Sign in</button>
+      <button class="btn s" type="button" id="gback">Use a different email</button>
+    </div>
+    <div id="g3" hidden>
+      <h2>Who’s using this device?</h2>
+      <p>Your name shows when you take or resolve an item. You can change it later.</p>
+      <div class="people" id="people"></div>
+    </div>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const MARKET='NZ', SB='https://heguurvygjfodakutxvg.supabase.co', FN=SB+'/functions/v1/barometer', ANON='sb_publishable_4ICta4HHzn_ALWwH_0FnKw_ucl9TXJ-';
+const TZ=MARKET==='NZ'?'Pacific/Auckland':'Australia/Brisbane';
+const sb=window.supabase.createClient(SB,ANON,{auth:{storageKey:'barometer-'+MARKET.toLowerCase(),persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('bar-'+MARKET+'-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bar-'+MARKET+'-'+k,JSON.stringify(v))}catch(e){}}};
+const H=36e5,D=24*H;
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const hm=iso=>new Date(iso).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit',timeZone:TZ});
+const I={phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',addp:'<circle cx="10" cy="8" r="4"/><path d="M3 21c1.2-4 4-6 7-6s4.5 1 5.5 2.5"/><path d="M18 14v6M15 17h6"/>',clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',hand:'<path d="M4 12h10l-3-3M20 12H10l3 3"/>'};
+// Live sections. More arrive as their feeds are connected (listed under "Coming next").
+const SEC=[
+ {k:'unassigned',band:'Needs an owner',n:'Enquiries waiting on Support',d:'Unassigned, or with Support, still at an early status',bg:'#e0f2ef',fg:'#0f766e',ic:I.addp,late:D,act:'Open in monday.com',outs:['Contacted','Passed to coordinator','Not a real enquiry']},
+ {k:'handover',n:'Handovers from carers',d:'Concerns raised in progress notes, last 48 hours',bg:'#e6effb',fg:'#2563b0',ic:I.hand,late:12*H,outs:['Done','Passed to coordinator','No action needed']},
+ {k:'waiting',band:'Chasing',n:'Registrations waiting on families',d:'Opened or started, not finished, quiet for 2+ days',bg:'#eef8d0',fg:'#4d7c0f',ic:I.clip,late:5*D,act:'Open the enquiry',outs:['Called, family will finish','Left a message','Family not going ahead']}];
+const SOON='Coming next: carers not confirmed (arrival check), calls and voicemails on the main lines, shifts needing a carer in the next 48 hours, missing progress notes, and carer onboarding paperwork.';
+let items=[], state={}, seenKeys=new Set(store.get('seen',[])), access=null, actor=store.get('actor',''), openSec=store.get('open',['unassigned','handover']);
+const st=e=>state[e.item_key]||{};
+const late=e=>{const s=SEC.find(x=>x.k===e.kind);return !st(e).resolved_by&&s&&Date.now()-Date.parse(e.opened_at)>s.late};
+
+/* ---------- sign-in ---------- */
+function showGate(step){$('gate').hidden=false;['g1','g2','g3'].forEach((g,i)=>$(g).hidden=i!==step-1)}
+async function start(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){showGate(1);return}
+ const {data:a,error}=await sb.from('barometer_access').select('email,markets,role,label,people').maybeSingle();
+ if(error||!a||!a.markets.includes(MARKET)){await sb.auth.signOut();showGate(1);$('gerr').textContent='This address can’t open '+document.title+'.';return}
+ access=a;
+ if(!actor||!(a.people||[]).concat(['David']).includes(actor)){pickPeople();return}
+ $('gate').hidden=true;$('who').hidden=false;$('who').textContent=actor+' · change';
+ await load();live();bellState();
+}
+function pickPeople(){const ppl=[...new Set((access.people||[]).concat(['David']))];
+ $('people').innerHTML=ppl.map(p=>`<button type="button" class="btn s" data-person="${esc(p)}">${esc(p)}</button>`).join('');showGate(3)}
+$('people').addEventListener('click',e=>{const b=e.target.closest('[data-person]');if(!b)return;actor=b.dataset.person;store.set('actor',actor);$('gate').hidden=true;start();if(subscribed)resubscribe()});
+$('who').onclick=()=>pickPeople();
+let gEmail='';
+$('gf').addEventListener('submit',async ev=>{ev.preventDefault();
+ if(!$('g1').hidden){const email=$('ge').value.trim().toLowerCase();$('gerr').textContent='';$('gb1').disabled=true;$('gb1').textContent='Sending…';
+  try{const r=await fetch(FN+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,market:MARKET})});const j=await r.json();
+   if(!r.ok){$('gerr').textContent=j.error||'Could not send a code.';return}
+   gEmail=email;$('g2p').textContent='We sent a code to '+email+'. It usually arrives within a minute and works for 10 minutes.';showGate(2);setTimeout(()=>$('gcode').focus(),50)}
+  catch(e){$('gerr').textContent='Could not reach the server. Check your connection.'}
+  finally{$('gb1').disabled=false;$('gb1').textContent='Email me a code'}return}
+ if(!$('g2').hidden){const token=$('gcode').value.trim();if(!/^\d{6}$/.test(token)){$('gerr2').textContent='Enter the 6 digits from the email.';return}
+  $('gb2').disabled=true;let {error}=await sb.auth.verifyOtp({email:gEmail,token,type:'email'});if(error){({error}=await sb.auth.verifyOtp({email:gEmail,token,type:'magiclink'}))}$('gb2').disabled=false;
+  if(error){$('gerr2').textContent='That code didn’t work. Check it, or go back and ask for a new one.';return}
+  start()}});
+$('gcode').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,6);$('gerr2').textContent=''});
+$('gback').onclick=()=>showGate(1);
+$('out').onclick=async()=>{try{const s=reg&&await reg.pushManager.getSubscription();if(s){await fetch(FN+'/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})});await s.unsubscribe()}}catch(e){}
+ await sb.auth.signOut();items=[];state={};render();showGate(1)};
+
+/* ---------- data ---------- */
+async function load(){
+ const [a,b]=await Promise.all([sb.from('barometer_items').select('*').eq('market',MARKET).is('closed_at',null).order('opened_at',{ascending:false}).limit(500),
+  sb.from('barometer_item_state').select('*').eq('market',MARKET).eq('is_demo',false)]);
+ if(a.error&&/JWT|auth/i.test(a.error.message)){showGate(1);return}
+ const fresh=new Set();if(a.data){for(const x of a.data)if(seenKeys.size&&!seenKeys.has(x.item_key))fresh.add(x.item_key);items=a.data.map(x=>({...x,fresh:fresh.has(x.item_key)}))}
+ if(b.data){state={};for(const x of b.data)state[x.item_key]=x}
+ if(fresh.size)chime();for(const x of items)seenKeys.add(x.item_key);store.set('seen',[...seenKeys].slice(-2000));render()}
+let chan=null;
+function live(){if(chan)sb.removeChannel(chan);
+ chan=sb.channel('bar-'+MARKET).on('postgres_changes',{event:'*',schema:'public',table:'barometer_items',filter:'market=eq.'+MARKET},()=>debounce())
+ .on('postgres_changes',{event:'*',schema:'public',table:'barometer_item_state'},p=>{if(p.new&&p.new.item_key&&p.new.market===MARKET){state[p.new.item_key]=p.new;render()}}).subscribe()}
+let dt;const debounce=()=>{clearTimeout(dt);dt=setTimeout(load,1200)};
+setInterval(()=>{if(!document.hidden&&access)load()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&access){load();try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}});
+$('refresh').onclick=()=>{load();toast('Refreshed.')};
+
+/* ---------- screen ---------- */
+function render(){
+ $('today').textContent=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});
+ const open=items.filter(e=>!st(e).resolved_by),c=k=>open.filter(e=>e.kind===k).length,lt=open.filter(late).length;
+ $('lede').textContent=open.length?`${open.length} open item${open.length===1?'':'s'}${lt?`, ${lt} waiting too long`:''}. ${c('handover')} handover${c('handover')===1?'':'s'}, ${c('unassigned')} enquir${c('unassigned')===1?'y':'ies'} and ${c('waiting')} registration${c('waiting')===1?'':'s'} to chase.`:'Nothing waiting right now.';
+ let h='';
+ for(const s of SEC){const all=items.filter(e=>e.kind===s.k).sort((a,b)=>(st(a).resolved_by?1:0)-(st(b).resolved_by?1:0)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
+  const l=all.filter(e=>!st(e).resolved_by||Date.now()-Date.parse(st(e).resolved_at)<D),o=all.filter(e=>!st(e).resolved_by),nw=o.filter(e=>e.fresh).length,lt2=o.filter(late).length,untaken=o.filter(e=>!st(e).taken_by).length;
+  if(s.band)h+=`<div class="band">${s.band}</div>`;
+  const sub=(nw?nw+' new · ':lt2?lt2+' waiting too long · ':o.length&&untaken<o.length?untaken+' not taken · ':'')+(o.length?s.d:'Nothing to do');
+  h+=`<section class="sec${openSec.includes(s.k)?' open':''}" data-s="${s.k}"><button class="sh" aria-expanded="${openSec.includes(s.k)}"><span class="ic" style="background:${s.bg}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${s.fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.ic}</svg></span><span><b>${s.n}</b><span>${sub}</span></span><span class="ct${nw?' new':''}">${o.length}</span></button>
+  <div class="items">${l.length?l.map(e=>`<button class="it${e.fresh?' fresh':''}${late(e)?' late':''}${st(e).resolved_by?' done':''}" data-k="${esc(e.item_key)}"><span><b>${esc(e.title)}</b><span class="bd">${esc(String(e.body||'').replace(/^TYPE:.*\n/,'').replace(/SUMMARY:\s*/,''))}</span>${tags(e)}</span><em>${ago(Date.parse(e.opened_at))}</em></button>`).join(''):'<div class="empty">Nothing here right now.</div>'}</div></section>`}
+ $('secs').innerHTML=h;$('soon').textContent=SOON}
+function tags(e){const s=st(e),o=[];
+ if(s.resolved_by)o.push(`<span class="tag ok">✓ ${esc(s.resolved_by)} ${hm(s.resolved_at)}${s.outcome?' · '+esc(s.outcome):''}</span>`);
+ else if(s.taken_by)o.push(`<span class="tag mine">${s.taken_by===actor?'You’re on it':esc(s.taken_by)+' is on it'}</span>`);
+ const d=e.data||{};if(d.coord)o.push(`<span class="tag">${esc(d.coord)}</span>`);if(d.person&&d.person!=='No one')o.push(`<span class="tag">${esc(d.person)}</span>`);
+ return o.join('')}
+const LBL={client:'Client',carer:'Carer',coord:'Coordinator',person:'Person',status:'Status',care:'Care',region:'Where',phone:'Phone',family:'Family',progress:'Progress',opens:'Times opened',type:'Type'};
+function sheet(e){const s=SEC.find(x=>x.k===e.kind)||{},d=e.data||{},S=st(e),mine=S.taken_by===actor;
+ const rows=Object.keys(LBL).filter(k=>d[k]!=null&&d[k]!=='').map(k=>[LBL[k],d[k]]);
+ if(S.resolved_by)rows.push(['Resolved',`${S.resolved_by} at ${hm(S.resolved_at)}${S.outcome?' · '+S.outcome:''}${S.note?' · '+S.note:''}`]);else if(S.taken_by)rows.push(['Taken by',`${S.taken_by} at ${hm(S.taken_at)}`]);
+ let btn='';
+ if(!S.resolved_by){btn+=mine?'<button class="btn s" id="srel">Release</button>':`<button class="btn p" id="stake">${S.taken_by?'Take it over':'Take it'}</button>`;btn+='<button class="btn s" id="sres">Resolve</button>'}
+ else btn+='<button class="btn s" id="sreo">Reopen</button>';
+ if(e.link)btn+=`<a class="btn s" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(s.act||'Open in monday.com')}</a>`;
+ $('sheet').innerHTML=`<div class="grab"></div><h3 id="shh">${esc(e.title)}</h3><div class="why">${esc(e.body||'')}</div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Came in</dt><dd>${ago(Date.parse(e.opened_at))}</dd></dl><div id="resw"></div><div class="acts">${btn}<button class="btn s" id="sx">Close</button></div>`;
+ $('mo').classList.add('on');$('sheet').classList.add('on');
+ $('sx').onclick=closeSheet;const key=e.item_key;
+ if($('stake'))$('stake').onclick=()=>setState(key,'take',{},'You’ve taken it. The team sees you’re on it.');
+ if($('srel'))$('srel').onclick=()=>setState(key,'release',{},'Released back to the team.');
+ if($('sreo'))$('sreo').onclick=()=>setState(key,'reopen',{},'Reopened.');
+ if($('sres'))$('sres').onclick=()=>{$('resw').innerHTML=`<div class="band" style="margin:0 0 6px">What happened?</div><div class="outs">${(s.outs||['Done']).map(o=>`<button class="chipb" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><input class="note" id="rnote" placeholder="Note (optional)" maxlength="300">`;
+  $('resw').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>setState(key,'resolve',{outcome:b.dataset.o,note:$('rnote').value.trim()},'Resolved.'));$('sres').hidden=true}}
+function closeSheet(){$('mo').classList.remove('on');$('sheet').classList.remove('on')}
+async function setState(key,action,extra,msg){const now=new Date().toISOString(),cur={...(state[key]||{}),item_key:key,market:MARKET};
+ if(action==='take')Object.assign(cur,{taken_by:actor,taken_at:now});if(action==='release')cur.taken_by=null;
+ if(action==='resolve')Object.assign(cur,{resolved_by:actor,resolved_at:now,outcome:extra.outcome,note:extra.note});if(action==='reopen')Object.assign(cur,{resolved_by:null,outcome:null,note:null});
+ state[key]=cur;closeSheet();render();toast(msg);
+ try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(FN+'/live/state',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({key,action,actor,...extra})});if(!r.ok)toast('That change wasn’t saved. Check your connection and try again.')}catch(e){toast('That change wasn’t saved. Check your connection and try again.')}}
+$('secs').addEventListener('click',e=>{const it=e.target.closest('.it[data-k]');if(it){const x=items.find(i=>i.item_key===it.dataset.k);if(x){x.fresh=false;sheet(x)}return}
+ const sh=e.target.closest('.sh');if(sh){const k=sh.parentElement.dataset.s;openSec=openSec.includes(k)?openSec.filter(x=>x!==k):[...openSec,k];store.set('open',openSec);render()}});
+$('mo').onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3800)}
+let ac=null;function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function chime(){if(!ac)return;try{const t=ac.currentTime;[[880,0],[1318.5,.14]].forEach(([f,o])=>{const g=ac.createGain(),s=ac.createOscillator();s.frequency.value=f;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.25,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.6);s.connect(g).connect(ac.destination);s.start(t+o);s.stop(t+o+.65)})}catch(e){}}
+document.addEventListener('click',unlock,{once:true});
+
+/* ---------- alerts ---------- */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let reg=null,subscribed=false;
+if(isIOS&&!standalone)$('inst').hidden=false;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{reg=r;bellState()}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&(ev.data.type==='push'||ev.data.type==='open'))load()})}
+const u8=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
+async function bellState(){let on=false;try{on=canPush&&Notification.permission==='granted'&&reg&&!!(await reg.pushManager.getSubscription())}catch(e){}subscribed=on;$('bell').classList.toggle('on',on);$('bell').textContent=on?'Alerts on':'Turn on alerts'}
+async function resubscribe(){const k=await (await fetch(FN+'/key')).json();let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.publicKey)});
+ const {data:{session}}=await sb.auth.getSession();
+ const r=await fetch(FN+'/live/subscribe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({market:MARKET,actor,sub:s.toJSON(),device:(isIOS?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Desktop')+(standalone?' (Home Screen)':'')})});
+ if(!r.ok)throw new Error('register failed');return s}
+$('bell').onclick=async()=>{unlock();
+ if(isIOS&&!standalone){$('inst').scrollIntoView({behavior:'smooth'});toast('First add this app to your Home Screen.');return}
+ if(!canPush||!reg){toast('This browser can’t show alerts. New items still chime while the page is open.');return}
+ try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them for this site in the browser’s site settings, then reload.');return}
+  const s=await resubscribe();await bellState();const {data:{session}}=await sb.auth.getSession();
+  const t=await (await fetch(FN+'/live/test',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({endpoint:s.endpoint})})).json();
+  toast(t.ok?'Alerts on. A check notification is on its way.':'Registered, but the check notification failed.')}catch(e){toast('Could not turn on alerts: '+e.message)}};
+
+start();
+}
+
+</script>
+</body>
+</html>
