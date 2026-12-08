@@ -173,7 +173,7 @@ $('gf').addEventListener('submit',async ev=>{ev.preventDefault();
   catch(e){$('gerr').textContent='Could not reach the server. Check your connection.'}
   finally{$('gb1').disabled=false;$('gb1').textContent='Email me a code'}return}
  if(!$('g2').hidden){const token=$('gcode').value.trim();if(!/^\d{6}$/.test(token)){$('gerr2').textContent='Enter the 6 digits from the email.';return}
-  $('gb2').disabled=true;let {error}=await sb.auth.verifyOtp({email:gEmail,token,type:'email'});if(error){({error}=await sb.auth.verifyOtp({email:gEmail,token,type:'magiclink'}))}$('gb2').disabled=false;
+  $('gb2').disabled=true;let {error}=await sb.auth.verifyOtp({email:gEmail,token,type:'recovery'});if(error){({error}=await sb.auth.verifyOtp({email:gEmail,token,type:'email'}))}$('gb2').disabled=false;
   if(error){$('gerr2').textContent='That code didn’t work. Check it, or go back and ask for a new one.';return}
   start()}});
 $('gcode').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,6);$('gerr2').textContent=''});
