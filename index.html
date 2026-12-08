@@ -157,11 +157,14 @@ const SB='https://heguurvygjfodakutxvg.supabase.co', FN=SB+'/functions/v1/barome
 const ANON='sb_publishable_4ICta4HHzn_ALWwH_0FnKw_ucl9TXJ-';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const APP=location.pathname.indexOf('/support')>=0?'support':'coord';const PFX=APP==='support'?'sup_':'';
+const store={get(k,d){try{const v=localStorage.getItem(PFX+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v))}catch(e){}}};
 const NAMES={pam:'Pam',stephanie:'Stephanie',tracey:'Tracey',geraldine:'Geraldine',support:'Support'};
 const SUPPORT=['tracey','geraldine'];
 const nzHour=()=>+new Intl.DateTimeFormat('en-NZ',{hour:'numeric',hour12:false,timeZone:'Pacific/Auckland'}).format(new Date());
-let person=store.get('bar_person','pam'), delay=20, sound=store.get('bar_sound',true), early=nzHour()<10;
+const ALLOWED=APP==='support'?['tracey','geraldine']:['pam','stephanie'];
+let person=store.get('bar_person',ALLOWED[0]);if(!ALLOWED.includes(person))person=ALLOWED[0];
+let delay=20, sound=store.get('bar_sound',true), early=nzHour()<10;
 let clearedAt=store.get('bar_cleared',0), live=[], seen=new Set(), state={};
 const isSup=()=>SUPPORT.includes(person);
 const H=36e5,D=24*H;
@@ -363,6 +366,7 @@ function openId(id){const x=all().find(i=>String(i.id)===String(id));if(x)sheet(
 $('mo').onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('click',unlock,{once:true});
 
+document.querySelectorAll('[data-p]').forEach(b=>{b.hidden=!ALLOWED.includes(b.dataset.p)});
 pressed('[data-p]',document.querySelector(`[data-p="${person}"]`));pressed('[data-e]',document.querySelector(`[data-e="${early?1:0}"]`));
 panel();render();
 const q=new URLSearchParams(location.search).get('item');
