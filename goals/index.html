@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163A5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Goals">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>TGC Goals</title>
+<style>
+:root{--bg:#F6F4EF;--card:#FFFFFF;--sunk:#FBF4E6;--ink:#1D2733;--mute:#5A6573;--line:#DDE3EA;--navy:#163A5F;--navy-ink:#FFFFFF;--amber:#A86E12;--ambg:#FBF0DC;--on-amber:#FFFFFF;--teal:#1E6B5C;--tealbg:#E4F1EE;--claret:#A3392B;--clbg:#FBE7E3;--chip:#F1EEE7;--focus:#2B6CB0;--star:#C98A12;--starbg:#FDF3DF;
+--f-display:Georgia,"Times New Roman",serif;--f-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(14px,4vw);padding-right:max(14px,4vw)}
+header.band{background:var(--navy);color:var(--navy-ink)}
+header.band .wrap{padding-block:16px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:var(--f-display);font-size:16px;font-weight:600}
+.brand span{color:#E9B860}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(22px,4vw,30px);line-height:1.15;margin:6px 0 2px}
+.lede{max-width:60ch;margin:0;opacity:.88;font-size:15px}
+.who{font-size:14px;opacity:.9;text-align:right}
+.who button{background:none;border:1px solid rgba(255,255,255,.4);color:var(--navy-ink);border-radius:999px;padding:4px 12px;margin-left:8px;cursor:pointer;font-size:13px}
+main.wrap{padding-block:18px 60px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--amber)}
+h2{font-family:var(--f-display);font-size:22px;font-weight:600;margin:26px 0 10px}
+h3{font-size:17px;font-weight:700;margin:0 0 4px;line-height:1.3}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stack>*+*{margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:0 0 8px}
+.stat{background:var(--navy);color:var(--navy-ink);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;opacity:.85}
+.stat.alert b{color:#F3B4A9}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;font-size:15px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+.btn.warn{color:var(--claret);border-color:color-mix(in srgb,var(--claret) 45%,var(--line))}
+.btn.link{border:0;background:none;padding:6px 0;min-height:0;color:var(--teal);text-decoration:underline;font-weight:600}
+.btn.sml{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.chip.ok{background:var(--tealbg);color:var(--teal)}.chip.bad{background:var(--clbg);color:var(--claret)}.chip.am{background:var(--ambg);color:var(--amber)}
+input[type=text],input[type=tel],input[type=date],input:not([type]),select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;width:100%;min-height:42px}
+textarea{min-height:84px;resize:vertical}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pbody{padding:18px;display:grid;gap:16px}
+@media(max-width:600px){.pbody{padding:14px;gap:14px}}
+.pnav{display:flex;justify-content:space-between;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--sunk);flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:2}
+.pnav .err{color:var(--claret);font-size:14px;font-weight:600}
+.mini{display:flex;flex-direction:column;background:var(--navy);color:var(--navy-ink);border-radius:10px;padding:12px 14px}
+.mini b{font-family:var(--f-display);font-size:21px;font-weight:600;line-height:1.2}
+.mini span{font-size:14px;opacity:.9}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:13px;cursor:pointer;display:grid;gap:3px;min-height:44px}
+.opt b{font-size:15.5px}.opt span{font-size:13.5px;color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--tealbg);box-shadow:inset 0 0 0 1px var(--teal)}
+.opt.due{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
+.opt.over{border-color:color-mix(in srgb,var(--claret) 55%,var(--line))}
+.goalh{padding:4px 0 2px}.goalh b{font-family:var(--f-display);font-size:18px;font-weight:600;display:block;line-height:1.25}
+.strat{display:block;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--card)}
+.strat.isdone{border-color:color-mix(in srgb,var(--teal) 45%,var(--line));background:color-mix(in srgb,var(--tealbg) 45%,var(--card))}
+.stext{font-size:16px;line-height:1.35;margin-bottom:10px}
+.sguide{font-size:14px;color:var(--mute);margin-top:4px;line-height:1.4}
+.stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.star{height:52px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:22px;line-height:1;color:var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.star small{font-size:11px;color:var(--mute);font-weight:700}
+.star.on{color:var(--star);border-color:var(--star);background:var(--starbg)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;min-height:36px}
+.na{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.na.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.picked{font-size:13.5px;color:var(--teal);font-weight:700}
+.legend{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.legend b{color:var(--star)}
+.note{border-radius:10px;padding:12px 14px;font-size:14.5px;background:var(--tealbg)}
+.note.am{background:var(--ambg)}.note.bad{background:var(--clbg)}
+.msg{border-left:4px solid var(--amber);background:var(--card);border-radius:8px;padding:12px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.msg.read{border-left-color:var(--line)}
+.prog{height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.prog i{display:block;height:100%;background:var(--teal)}
+aside.side{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+aside.side header{padding:12px 14px;border-bottom:1px solid var(--line)}
+.psec{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px}.psec:last-child{border-bottom:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.trend{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(6,minmax(0,1fr));align-items:stretch}
+.trend>div{padding:6px 4px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end}
+.trend>.gn{justify-content:center}
+.trend .th{font-size:12px;color:var(--mute);font-weight:700;text-align:center}.trend .th:first-child{text-align:left}
+.trend .gn{font-size:14px;font-weight:600}
+.cell{text-align:center}
+.col{height:80px;display:flex;align-items:flex-end;justify-content:center}
+.col i{display:block;width:min(34px,72%);border-radius:4px 4px 0 0;background:var(--teal)}
+.col i.mid{background:var(--amber)}.col i.lo{background:var(--claret)}
+.cell b{display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.cell span{font-size:11.5px;color:var(--mute)}
+@media(max-width:600px){.trend{grid-template-columns:repeat(6,minmax(0,1fr))}.trend .gn{grid-column:1/-1;border-bottom:0;padding-bottom:0}.trend .th:first-child{display:none}.col{height:56px}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:13.5px}.stk thead{display:none}.stk tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stk td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stk td::before{content:attr(data-l);color:var(--mute);font-size:12px}}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0 14px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:11px 13px;font-weight:600;font-size:14.5px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--amber)}
+.fb{border-top:1px solid var(--line);padding:14px 0}.fb:first-child{border-top:0;padding-top:0}
+.empty{text-align:center;padding:22px 14px;color:var(--mute)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--navy-ink);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
+.srow2{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.srow2:first-of-type{border-top:0}
+.srow2 .t{flex:1;min-width:0}
+.snum{flex:none;width:26px;height:26px;border-radius:50%;background:var(--tealbg);color:var(--teal);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sedit{background:var(--sunk);border-radius:10px;padding:12px;margin:8px 0}
+.bigcode{font-size:28px!important;letter-spacing:.35em;text-align:center;font-weight:700;padding:12px!important}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+.hist{border-top:1px solid var(--line);padding:10px 0}.hist:first-child{border-top:0}
+.sbar{display:inline-block;color:var(--star);letter-spacing:1px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><div class="brand">The Good Companion <span>Australia</span></div><h1 id="hTitle">Goals</h1><p class="lede" id="hLede"></p></div>
+  <div class="who" id="who"></div>
+</div></header>
+<main class="wrap" id="app"><div class="card empty">Loading…</div></main>
+<div id="toast" class="toast" hidden></div>
+<script>
+(function(){
+var CFG = { api: 'https://hasharon.app.n8n.cloud/webhook/tgc-goals-api', push: 'https://heguurvygjfodakutxvg.supabase.co/functions/v1/goals-push' };
+var store={get:function(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set:function(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}};
+(function(){var q=new URLSearchParams(location.search);var qu=(q.get('u')||'').replace(/[^a-f0-9]/gi,'').slice(0,64);
+  if(qu&&qu!==store.get('tgc_goals_u')){store.set('tgc_goals_u',qu);store.set('tgc_goals_s','')}
+  CFG.u=store.get('tgc_goals_u');CFG.s=store.get('tgc_goals_s');
+  if(qu){try{history.replaceState(null,'',location.pathname)}catch(e){}}})();
+var TZ = 'Australia/Melbourne';
+var S = { s: CFG.s || '', u: CFG.u || '', D: null, hello: null };
+var ui = { view: 'home', shiftId: null, clientId: null, tab: 'goals', editing: null, confirm: null, fbFor: null, reason: '', busy: false, codeSent: false, codeErr: '', histOpen: false, freqEdit: null, msgFor: null, respond: null };
+var draft = null;
+
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(id){return document.getElementById(id)}
+function fmt(iso,o){return iso?new Date(iso).toLocaleString('en-AU',Object.assign({timeZone:TZ},o)):''}
+function dDay(iso){return fmt(iso,{weekday:'short',day:'numeric',month:'short'})}
+function dTime(iso){return fmt(iso,{hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase()}
+function dDate(iso){return fmt(iso,{day:'numeric',month:'short',year:'numeric'})}
+function first(n){return String(n||'').split(' ')[0]}
+function now(){return Date.now()}
+function t(iso){return new Date(iso).getTime()}
+function toast(m){var el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2800)}
+var SCALE=['','Not achieved','Little progress','Partly achieved','Mostly achieved','Fully achieved'];
+var FREQ={shift:'Every shift','3d':'At least every 3 days',week:'At least once a week'};
+var FREQX={shift:'Carers rate the goals at the end of every shift.','3d':'Goals must be rated at least once in any 3 days. Shifts in between can be rated if the carer wants to.',week:'Goals must be rated at least once in any 7 days. Shifts in between can be rated if the carer wants to.'};
+var SKIPR=['Short shift','Client unwell','Client declined','Other priorities on the shift','Other'];
+var FBST={open:['Open','am'],acknowledged:['Seen, being looked at','am'],resolved:['Resolved','ok'],closed:['Closed without change','']};
+var ERR={wrong_code:'That code doesn’t match. Check the latest message and try again.',code_expired:'That code has expired. Ask for a new one.',too_many_attempts:'Too many tries. Ask for a new code.',too_many_codes:'Too many codes asked for in the last hour. Please wait a bit.',link_not_found:'This link isn’t recognised. Please ask the office for your link.',no_contact:'We don’t have a mobile or email for you. Please call the office.'};
+
+function api(action,data){
+  var p=Object.assign({action:action},data||{});
+  if(S.s&&['hello','send_code','verify'].indexOf(action)<0)p.s=S.s;
+  if(S.u)p.u=S.u;
+  var body=new URLSearchParams();body.set('p',JSON.stringify(p));
+  return fetch(CFG.api,{method:'POST',body:body}).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.error==='signed_out'){S.s='';S.D=null;store.set('tgc_goals_s','');if(!S.hello)hello();else render();}
+    return j;
+  });
+}
+function reload(msg){return api('boot').then(function(j){if(j&&j.ok){S.D=j;}render();if(msg)toast(msg);})}
+
+/* ---------------- data helpers ---------------- */
+function D(){return S.D}
+function isCoord(){return D()&&(D().me.role==='coordinator'||D().me.role==='admin')}
+function client(id){return (D().clients||[]).filter(function(c){return c.id===id})[0]||{name:'Client'}}
+function goalsOf(cid){return D().goals.filter(function(g){return g.client_id===cid})}
+function stratsOf(gid){return D().strategies.filter(function(s){return s.goal_id===gid})}
+function stratCount(cid){return D().strategies.filter(function(s){return s.client_id===cid}).length}
+function shiftsOf(cid){return D().shifts.filter(function(s){return s.client_id===cid})}
+function shift(id){return D().shifts.filter(function(s){return s.id===id})[0]}
+function ratingsOf(sid){return D().ratings.filter(function(r){return r.shift_id===sid})}
+var DAYMS=864e5;
+function freqDays(c){return c.freq==='3d'?3:c.freq==='week'?7:0}
+function shiftState(s){
+  var c=client(s.client_id);
+  if(s.status==='rated')return{k:'rated',t:'Rated',c:'ok'};
+  if(s.status==='not_worked')return{k:'explained',t:'Not worked on: '+(s.skip_reason||''),c:''};
+  if(t(s.start)>now())return{k:'upcoming',t:'Upcoming',c:''};
+  if(!goalsOf(s.client_id).length||!stratCount(s.client_id))return{k:'nogoals',t:'Waiting for goals',c:'am'};
+  if(c.tracking_from&&t(s.start)<t(c.tracking_from))return{k:'optional',t:'Before the app started',c:''};
+  var n=freqDays(c);
+  if(n){var from=t(s.start)-n*DAYMS;var covered=shiftsOf(s.client_id).some(function(o){return o.status==='rated'&&o.id!==s.id&&t(o.start)>=from&&t(o.start)<t(s.start)});if(covered)return{k:'optional',t:'Optional',c:''};}
+  if(t(s.end)>now())return{k:'due',t:'To rate',c:'am'};
+  if(now()-t(s.end)>DAYMS)return{k:'overdue',t:'Not rated',c:'bad'};
+  return{k:'due',t:'To rate',c:'am'};
+}
+function compliance(cid,days){var since=now()-days*DAYMS,due=0,ok=0,expl=0;
+  D().shifts.forEach(function(s){if(cid&&s.client_id!==cid)return;if(t(s.start)<since)return;var k=shiftState(s).k;if(k==='rated'){due++;ok++}else if(k==='explained'){due++;expl++}else if(k==='overdue')due++;});
+  return{due:due,ok:ok,expl:expl,pct:due?Math.round((ok+expl)/due*100):null}}
+function avgStars(rs){var v=rs.filter(function(r){return r.stars}).map(function(r){return r.stars});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
+function weekStart(ms){var d=new Date(new Date(ms).toLocaleString('en-US',{timeZone:TZ}));var day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d}
+function weeks(n){var out=[];var w=weekStart(now());for(var i=n-1;i>=0;i--){var d=new Date(w);d.setDate(d.getDate()-7*i);out.push(d)}return out}
+function wKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function wLabel(d){return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}
+
+/* ---------------- trend ---------------- */
+function trendBlock(cid){
+  var gs=goalsOf(cid);if(!gs.length)return '<p class="mute sm">No goals yet, so nothing to chart.</p>';
+  var ws=weeks(6),keys=ws.map(wKey),acc={},all={};
+  D().ratings.forEach(function(r){if(r.client_id!==cid||!r.stars)return;var s=shift(r.shift_id);if(!s)return;var k=wKey(weekStart(t(s.start)));if(keys.indexOf(k)<0)return;
+    var a=(acc[r.goal_id]=acc[r.goal_id]||{});var o=(a[k]=a[k]||{s:0,n:0,sh:{}});o.s+=r.stars;o.n++;o.sh[r.shift_id]=1;var b=(all[k]=all[k]||{s:0,n:0});b.s+=r.stars;b.n++;});
+  var cls=function(v){return v>=3.5?'':v>=2.5?'mid':'lo'};
+  var any=Object.keys(all).length;
+  var ov=keys.map(function(k){return all[k]?all[k].s/all[k].n:null}).filter(function(x){return x!=null});
+  var head='<div class="spread"><div><b>Average rating by week</b> <span class="mute sm">5 = fully achieved</span></div>'+(ov.length>=2?'<div class="sm">Latest week '+ov[ov.length-1].toFixed(1)+' <b style="color:'+(ov[ov.length-1]>=ov[ov.length-2]?'var(--teal)':'var(--claret)')+'">'+(ov[ov.length-1]>=ov[ov.length-2]?'▲':'▼')+' '+Math.abs(ov[ov.length-1]-ov[ov.length-2]).toFixed(1)+'</b></div>':'')+'</div>';
+  if(!any)return head+'<p class="mute sm" style="margin-top:8px">No ratings in the last 6 weeks yet. The chart fills in as shifts are rated.</p>';
+  var g='<div class="scroll" style="margin-top:8px"><div class="trend"><div class="th">Goal</div>'+ws.map(function(d){return '<div class="th">'+h(wLabel(d))+'</div>'}).join('');
+  gs.forEach(function(go){g+='<div class="gn">'+h(go.title)+'</div>'+keys.map(function(k){var o=(acc[go.id]||{})[k];var v=o?o.s/o.n:null;var n=o?Object.keys(o.sh).length:0;
+    return '<div class="cell"><div class="col">'+(v!=null?'<i class="'+cls(v)+'" style="height:'+Math.max(6,v/5*100)+'%"></i>':'')+'</div>'+(v!=null?'<b>'+v.toFixed(1)+'</b><span>'+n+' shift'+(n>1?'s':'')+'</span>':'<span>–</span>')+'</div>'}).join('')});
+  return head+g+'</div></div>';
+}
+
+/* ---------------- sign in ---------------- */
+function signInView(){
+  var H=S.hello;
+  if(!H)return '<div class="card empty">Loading…</div>';
+  if(H.mobile)return '<div class="panel" style="max-width:520px"><div class="pbody"><div><div class="eyebrow">Sign in</div><h2 style="margin:2px 0 4px">Welcome</h2><p class="mute sm">Type the mobile number The Good Companion has for you. We\u2019ll text you a 6-digit code.</p></div><input id="mobIn" type="tel" inputmode="tel" autocomplete="tel" placeholder="04xx xxx xxx"><div class="row"><button class="btn pri" data-a="mobileGo">Text me a code</button><button class="btn link" data-a="mobileTest">I have a staff test code</button></div><p class="sm mute">Coordinators: please open your personal link instead.</p></div></div>';
+  if(!H.ok)return '<div class="card"><h2 style="margin-top:0">Link not recognised</h2><p>'+h(ERR[H.error]||'Please ask the office for your link.')+'</p></div>';
+  var o='<div class="panel" style="max-width:520px"><div class="pbody"><div><div class="eyebrow">Sign in</div><h2 style="margin:2px 0 4px">'+(H.first?'Hi '+h(H.first):'Enter your code')+'</h2><p class="mute sm">To keep client information safe, we '+(H.via==='sms'?'text':'email')+' you a 6-digit code each time you sign in. It goes to your '+h(H.hint)+'.</p></div>';
+  if(!ui.codeSent)o+='<button class="btn pri" data-a="sendCode" '+(ui.busy?'disabled':'')+'>'+(ui.busy?'Sending…':(H.via==='sms'?'Text me a code':'Email me a code'))+'</button><button class="btn link" data-a="useTest" style="justify-self:start">I have a staff test code</button>';
+  else o+='<div><label class="f" for="codeIn" style="margin-top:0">Code</label><input id="codeIn" class="bigcode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••"></div>'+(ui.codeErr?'<p class="note bad">'+h(ui.codeErr)+'</p>':'')+'<div class="row"><button class="btn pri" data-a="verify" '+(ui.busy?'disabled':'')+'>'+(ui.busy?'Checking…':'Sign in')+'</button><button class="btn link" data-a="sendCode">Send a new code</button></div>';
+  return o+'</div></div>';
+}
+
+/* ---------------- carer ---------------- */
+function msgCards(list){if(!list.length)return '';return '<div class="stack" style="margin-bottom:14px">'+list.map(function(m){var c=m.client_id?client(m.client_id):null;
+  return '<div class="msg'+(m.read?' read':'')+'"><div class="spread"><b>'+(m.read?'':'New: ')+'Message from '+h(first(m.from))+(c?' about '+h(first(c.name)):'')+'</b><span class="sm mute">'+h(dDay(m.at))+'</span></div><p style="margin:6px 0">'+h(m.text)+'</p><div class="spread"><span class="sm mute">Shows until '+h(dDay(m.expires_at))+'</span>'+(m.read?'<span class="sm" style="color:var(--teal)">Read</span>':'<button class="btn sml" data-a="msgRead" data-id="'+h(m.id)+'">Got it</button>')+'</div></div>'}).join('')+'</div>'}
+function carerHome(){
+  var me=D().me;var mine=D().shifts.filter(function(s){return s.staff_id===me.staff_id&&t(s.start)<=now()});
+  var recent=mine.filter(function(s){return now()-t(s.start)<14*DAYMS});
+  var todo=recent.filter(function(s){return s.status==='open'}).sort(function(a,b){return t(b.start)-t(a.start)});
+  var due=todo.filter(function(s){var k=shiftState(s).k;return k==='due'||k==='overdue'});
+  var opt=todo.filter(function(s){var k=shiftState(s).k;return k==='optional'});
+  var card=function(s){var c=client(s.client_id),st=shiftState(s);return '<button class="opt '+(st.k==='overdue'?'over':st.k==='due'?'due':'')+'" data-a="open" data-id="'+h(s.id)+'"><b>'+h(c.name)+'</b><span>'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</span><span><span class="chip '+st.c+'">'+h(st.t)+'</span></span></button>'};
+  var o=msgCards(D().messages);
+  o+='<div class="panel"><div class="pbody"><div><div class="eyebrow">Rate your shift</div><h2 style="margin:2px 0 4px">'+(due.length?'Shifts to rate':'You’re up to date')+'</h2><p class="mute sm">After your shift, tap it and give each strategy a star rating. It takes about two minutes.</p></div>'+
+    (due.length?'<div class="opts">'+due.map(card).join('')+'</div>':'<div class="note">Nothing waiting. Your next shift will appear here once it starts.</div>')+
+    (opt.length?'<details><summary class="btn link">'+opt.length+' other recent shift'+(opt.length>1?'s':'')+' you can rate (optional)</summary><div class="opts" style="margin-top:8px">'+opt.map(card).join('')+'</div></details>':'')+
+    '<div class="row"><button class="btn" data-a="history">Your rating history</button></div></div></div>';
+  var cids=Object.keys(D().clients.reduce(function(a,c){a[c.id]=1;return a},{}));
+  o+='<h2>How your clients are going</h2><div class="stack">'+cids.map(function(cid){var c=client(cid);return '<div class="card"><div class="spread"><h3>'+h(c.name)+'</h3><div class="row"><button class="btn sml" data-a="plan" data-id="'+h(cid)+'">Goals and strategies</button><button class="btn sml" data-a="fbNew" data-id="'+h(cid)+'">Suggest a change</button></div></div>'+(ui.fbFor===cid?fbForm(cid):'')+trendBlock(cid)+'</div>'}).join('')+'</div>';
+  var fbs=D().feedback;
+  if(fbs.length)o+='<h2>Your suggestions</h2><div class="card">'+fbs.map(function(f){var st=FBST[f.status]||['',''];return '<div class="fb"><div class="spread"><b>'+h(client(f.client_id).name)+'</b><span class="chip '+st[1]+'">'+h(st[0])+'</span></div><p style="margin:6px 0">'+h(f.text)+'</p><div class="sm mute">'+h(dDay(f.at))+'</div>'+(f.response?'<div class="note" style="margin-top:8px"><b>'+h(first(f.handled_by||'Coordinator'))+':</b> '+h(f.response)+'</div>':'')+'</div>'}).join('')+'</div>';
+  return o;
+}
+function fbForm(cid){var gs=goalsOf(cid);return '<div class="sedit"><label class="f" for="fbText" style="margin-top:0">What should change, and why?</label><textarea id="fbText" placeholder="e.g. Brent now walks to the shops on his own, so this strategy could be harder"></textarea><select id="fbGoal" style="margin-top:8px"><option value="">Which goal? (optional)</option>'+gs.map(function(g){return '<option value="'+h(g.id)+'">'+h(g.title)+'</option>'}).join('')+'</select><div class="row" style="margin-top:8px"><button class="btn pri" data-a="fbSend" data-id="'+h(cid)+'">Send to '+h(first(client(cid).coordinator||'the coordinator'))+'</button><button class="btn" data-a="fbCancel">Cancel</button></div></div>'}
+
+function planView(){var c=client(ui.clientId),gs=goalsOf(ui.clientId);
+  var o='<button class="btn link" data-a="'+(ui.back||'home')+'">← Back</button><div class="panel"><div class="pbody"><div class="mini"><b>'+h(c.name)+'</b><span>Goals and strategies set by '+h(c.coordinator||'the coordinator')+'</span></div>';
+  if(!gs.length)o+='<div class="note am">No goals set up yet. '+h(first(c.coordinator||'The coordinator'))+' is working on them.</div>';
+  gs.forEach(function(g,gi){var ss=stratsOf(g.id);o+='<div><div class="eyebrow">Goal '+(gi+1)+' of '+gs.length+'</div><h2 style="margin:2px 0 4px">'+h(g.title)+'</h2>'+(g.description?'<p class="sm mute">'+h(g.description)+'</p>':'')+'<div class="sm" style="font-weight:700;margin:8px 0 4px">Strategies</div>'+ss.map(function(s,si){return '<div class="srow2"><span class="snum">'+(si+1)+'</span><div class="t"><div style="font-weight:600">'+h(s.text)+'</div>'+(s.guidance?'<div class="sm mute">'+h(s.guidance)+'</div>':'')+'</div></div>'}).join('')+'</div>'});
+  return o+'</div></div>'}
+
+function historyView(){var me=D().me;var mine=D().shifts.filter(function(s){return s.staff_id===me.staff_id&&s.status!=='open'}).sort(function(a,b){return t(b.start)-t(a.start)}).slice(0,30);
+  var o='<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody"><div><div class="eyebrow">History</div><h2 style="margin:2px 0">Your recent ratings</h2><p class="mute sm">Tap a shift to see what you gave each strategy.</p></div>';
+  if(!mine.length)o+='<div class="empty">No rated shifts yet.</div>';
+  else o+='<div>'+mine.map(function(s){var rs=ratingsOf(s.id),av=avgStars(rs),c=client(s.client_id);
+    return '<details class="hist"><summary><div class="spread"><b>'+h(c.name)+' · '+h(dDay(s.start))+'</b>'+(s.status==='rated'?'<span class="chip ok">Average '+(av?av.toFixed(1):'–')+'</span>':'<span class="chip">Not worked on: '+h(s.skip_reason||'')+'</span>')+'</div></summary>'+
+    (s.status==='rated'?'<div style="margin-top:8px">'+goalsOf(s.client_id).map(function(g){var gr=rs.filter(function(r){return r.goal_id===g.id});if(!gr.length)return '';return '<div class="sm" style="font-weight:700;margin-top:6px">'+h(g.title)+'</div>'+gr.map(function(r){var st=D().strategies.filter(function(x){return x.id===r.strategy_id})[0];return '<div class="spread sm"><span>'+h(st?st.text:'(strategy since removed)')+'</span><span>'+(r.stars?'<span class="sbar">'+'★★★★★'.slice(0,r.stars)+'</span> '+r.stars:'<span class="mute">Not today</span>')+'</span></div>'}).join('')}).join('')+'</div>':'')+(s.note?'<p class="sm" style="margin-top:6px"><b>Your note:</b> '+h(s.note)+'</p>':'')+'</details>'}).join('')+'</div>';
+  return o+'</div></div>'}
+
+function rateView(){var s=shift(ui.shiftId);if(!s)return '<div class="card">That shift isn’t available. <button class="btn link" data-a="home">Back</button></div>';
+  var c=client(s.client_id),gs=goalsOf(s.client_id);
+  if(!draft||draft.id!==s.id){draft={id:s.id,stars:{},na:{},skip:false,skipR:'',note:'',fb:'',fbGoal:'',err:''};ratingsOf(s.id).forEach(function(r){if(r.stars)draft.stars[r.strategy_id]=r.stars;else if(r.na)draft.na[r.strategy_id]=true;});if(s.status==='not_worked'){draft.skip=true;draft.skipR=s.skip_reason||''}draft.note=s.note||''}
+  var all=[];gs.forEach(function(g){all=all.concat(stratsOf(g.id))});
+  var done=all.filter(function(x){return draft.stars[x.id]||draft.na[x.id]}).length;
+  var head='<div class="mini"><b>'+h(c.name)+'</b><span>'+h(dDay(s.start))+' · '+h(dTime(s.start))+'–'+h(dTime(s.end))+(s.status!=='open'?' · already sent, you can update it':'')+'</span></div>';
+  var msgs=D().messages.filter(function(m){return m.client_id===s.client_id&&!m.read});
+  if(!gs.length||!all.length)return '<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody">'+head+'<div class="note am"><b>'+h(first(c.name))+' doesn’t have goals and strategies set up yet.</b> '+h(first(c.coordinator||'The coordinator'))+' is working on them. Nothing to rate for now.</div></div></div>';
+  var o='<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody">'+head+msgCards(msgs);
+  if(draft.skip){o+='<div><h2 style="margin:0 0 6px">Why weren’t the goals worked on?</h2><div class="opts one">'+SKIPR.map(function(r){return '<button class="opt" data-a="skipR" data-id="'+h(r)+'" aria-pressed="'+(draft.skipR===r)+'"><b>'+h(r)+'</b></button>'}).join('')+'</div><button class="btn link" data-a="mode" data-id="rate" style="margin-top:6px">Rate the goals instead</button></div>'}
+  else{o+='<div class="spread"><button class="btn link" data-a="plan" data-id="'+h(s.client_id)+'">See all goals and strategies</button><button class="btn link" data-a="mode" data-id="skip">Goals weren’t worked on this shift</button></div><div class="legend"><span><b>1★</b> not achieved</span><span><b>3★</b> partly</span><span><b>5★</b> fully achieved</span></div>';
+    gs.forEach(function(g,gi){var ss=stratsOf(g.id);if(!ss.length)return;o+='<div><div class="goalh"><div class="eyebrow">Goal '+(gi+1)+' of '+gs.length+'</div><b>'+h(g.title)+'</b></div>';
+      ss.forEach(function(st){var v=draft.stars[st.id]||0,na=!!draft.na[st.id];o+='<div class="strat'+(v||na?' isdone':'')+'" data-strat="'+h(st.id)+'"><div class="stext">'+h(st.text)+(st.guidance?'<div class="sguide">'+h(st.guidance)+'</div>':'')+'</div><div class="stars" role="group" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button class="star'+(v>=n?' on':'')+'" data-a="star" data-s="'+h(st.id)+'" data-n="'+n+'" aria-label="'+n+' – '+SCALE[n]+'">★<small>'+n+'</small></button>'}).join('')+'</div><div class="srow"><span class="picked">'+(v?v+'★ '+SCALE[v]:na?'<span class="mute">Not worked on today</span>':'')+'</span><button class="na'+(na?' on':'')+'" data-a="na" data-s="'+h(st.id)+'">Not today</button></div></div>'});
+      o+='</div>'});}
+  o+='<div style="border-top:1px solid var(--line);padding-top:14px"><label class="f" for="fbText" style="margin-top:0">Anything about the goals or strategies '+h(first(c.coordinator||'the coordinator'))+' should know? <span class="mute">(optional)</span></label><textarea id="fbText" placeholder="e.g. This strategy no longer fits because…">'+h(draft.fb)+'</textarea><select id="fbGoal" style="margin-top:8px"><option value="">Which goal? (optional)</option>'+gs.map(function(g){return '<option value="'+h(g.id)+'"'+(draft.fbGoal===g.id?' selected':'')+'>'+h(g.title)+'</option>'}).join('')+'</select><label class="f" for="noteIn">Note on this shift <span class="mute">(optional)</span></label><input id="noteIn" type="text" value="'+h(draft.note)+'" placeholder="One line is plenty"></div>';
+  o+='</div>';
+  var ready=draft.skip?!!draft.skipR:(done===all.length&&all.some(function(x){return draft.stars[x.id]}));
+  o+='<div class="pnav"><div class="sm"><b>'+(draft.skip?(draft.skipR?'Ready to send':'Pick a reason'):done+' of '+all.length+' rated')+'</b></div>'+(draft.err?'<span class="err">'+h(draft.err)+'</span>':'')+'<button class="btn pri" data-a="submit" '+(ready&&!ui.busy?'':'aria-disabled="true"')+'>'+(ui.busy?'Sending…':'Send')+'</button></div></div>';
+  return o}
+
+/* ---------------- coordinator ---------------- */
+function coordDash(){var cl=D().clients;var comp=compliance(null,30);var open=D().feedback.filter(function(f){return f.status==='open'||f.status==='acknowledged'});
+  var over=D().shifts.filter(function(s){return shiftState(s).k==='overdue'}).sort(function(a,b){return t(b.start)-t(a.start)});
+  var today=new Date().toISOString().slice(0,10);var soon=new Date(now()+30*DAYMS).toISOString().slice(0,10);
+  var rev=cl.filter(function(c){return !c.review_due||c.review_due<=soon}).length;
+  var o='<div class="stats"><div class="stat"><b>'+(comp.pct==null?'–':comp.pct+'%')+'</b><span>Due shifts rated or explained, 30 days</span></div><div class="stat'+(over.length?' alert':'')+'"><b>'+over.length+'</b><span>Shifts not rated (24h+)</span></div><div class="stat'+(open.length?' alert':'')+'"><b>'+open.length+'</b><span>Carer suggestions to action</span></div><div class="stat'+(rev?' alert':'')+'"><b>'+rev+'</b><span>Goal reviews overdue, due in 30 days or not set</span></div></div>';
+  o+='<h2>Participants</h2><div class="grid2">'+cl.map(function(c){var cc=compliance(c.id,30),gc=goalsOf(c.id).length,sc=stratCount(c.id),of=open.filter(function(f){return f.client_id===c.id}).length;
+    var rv=c.review_due?(c.review_due<today?'<span class="chip bad">Review overdue since '+h(dDate(c.review_due+'T12:00:00Z'))+'</span>':'<span class="chip">Review due '+h(dDate(c.review_due+'T12:00:00Z'))+'</span>'):'<span class="chip am">No review date</span>';
+    return '<div class="card"><div class="spread"><h3>'+h(c.name)+'</h3>'+(c.ndis?'<span class="chip ok">NDIS</span>':'')+'</div><p class="sm mute">'+h(c.suburb||'')+' · '+gc+' goals · '+sc+' strategies · '+h(FREQ[c.freq].toLowerCase())+'</p>'+
+      (gc&&sc?'<div class="sm">Rated (30 days): <b>'+(cc.pct==null?'no due shifts yet':cc.pct+'%')+'</b></div><div class="prog" style="margin:4px 0 10px"><i style="width:'+(cc.pct||0)+'%"></i></div>':'<p class="note am sm">'+(gc?'Goals need strategies before carers can rate them.':'No goals yet. Carers can’t rate until goals are set.')+'</p>')+
+      '<div class="row">'+rv+(of?'<span class="chip am">'+of+' suggestion'+(of>1?'s':'')+'</span>':'')+'</div><div style="margin-top:12px"><button class="btn pri" data-a="client" data-id="'+h(c.id)+'">Open</button></div></div>'}).join('')+'</div>';
+  o+='<h2>Carer suggestions</h2><div class="card">'+(open.length?open.map(fbItem).join(''):'<div class="empty">Nothing open. When a carer suggests a change, it lands here until you resolve or close it.</div>')+'</div>';
+  var closed=D().feedback.filter(function(f){return f.status==='resolved'||f.status==='closed'}).slice(0,5);
+  if(closed.length)o+='<details style="margin-top:8px"><summary class="btn link">Recently closed ('+closed.length+')</summary><div class="card" style="margin-top:8px">'+closed.map(fbItem).join('')+'</div></details>';
+  o+='<h2>Shifts not rated</h2><div class="card">'+(over.length?'<div class="scroll"><table class="stk"><thead><tr><th>Participant</th><th>Shift</th><th>Carer</th><th class="n">Since shift end</th></tr></thead><tbody>'+over.map(function(s){return '<tr><td data-l="Participant">'+h(client(s.client_id).name)+'</td><td data-l="Shift">'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</td><td data-l="Carer">'+h(s.carer||'Unassigned')+'</td><td class="n" data-l="Since shift end">'+Math.round((now()-t(s.end))/36e5)+'h</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nothing overdue.</div>')+'</div>';
+  o+=latestRatings();
+  return o}
+function latestRatings(cid){var sh=D().shifts.filter(function(s){return s.status!=='open'&&(!cid||s.client_id===cid)}).sort(function(a,b){return t(b.rated_at||b.start)-t(a.rated_at||a.start)}).slice(0,cid?30:8);
+  if(!sh.length)return '<h2>Latest ratings</h2><div class="card"><div class="empty">No ratings yet.</div></div>';
+  return '<h2>Latest ratings</h2><div class="card">'+sh.map(function(s){var c=client(s.client_id),rs=ratingsOf(s.id),av=avgStars(rs),low=rs.filter(function(r){return r.stars&&r.stars<=2}).length,na=rs.filter(function(r){return r.na}).length;
+    return '<details class="hist"><summary><div class="spread"><b>'+h(c.name)+' · '+h(dDay(s.start))+', '+h(dTime(s.start))+'</b><span class="sm mute">'+h(s.carer||'')+'</span></div><div class="row" style="margin-top:6px">'+(s.status==='not_worked'?'<span class="chip">Not worked on: '+h(s.skip_reason||'')+'</span>':'<span class="chip ok">Average '+(av?av.toFixed(1):'–')+' / 5</span>'+(na?'<span class="chip">'+na+' not today</span>':'')+(low?'<span class="chip bad">'+low+' rated 2 or lower</span>':''))+'</div></summary>'+
+    goalsOf(s.client_id).map(function(g){var gr=rs.filter(function(r){return r.goal_id===g.id});if(!gr.length)return '';return '<div class="sm" style="font-weight:700;margin-top:8px">'+h(g.title)+'</div>'+gr.map(function(r){var st=D().strategies.filter(function(x){return x.id===r.strategy_id})[0];return '<div class="spread sm"><span>'+h(st?st.text:'(removed strategy)')+'</span><span>'+(r.stars?r.stars+'★':'<span class="mute">Not today</span>')+'</span></div>'}).join('')}).join('')+(s.note?'<div class="note am" style="margin-top:8px"><b>Carer note:</b> '+h(s.note)+'</div>':'')+'</details>'}).join('')+'</div>'}
+function fbItem(f){var c=client(f.client_id),g=D().goals.filter(function(x){return x.id===f.goal_id})[0],st=FBST[f.status]||['',''],R=ui.respond&&ui.respond.id===f.id?ui.respond:null;
+  var o='<div class="fb"><div class="spread"><b>'+h(c.name)+'</b><span class="sm mute">'+h(f.from)+', '+h(dDay(f.at))+'</span></div>'+(g?'<div class="sm mute">Goal: '+h(g.title)+'</div>':'')+'<p style="margin:6px 0">'+h(f.text)+'</p><div class="row"><span class="chip '+st[1]+'">'+h(st[0])+'</span>'+(f.handled_by&&f.status!=='open'?'<span class="sm mute">by '+h(first(f.handled_by))+', '+h(dDay(f.handled_at))+'</span>':'')+'</div>'+(f.response?'<div class="note" style="margin-top:8px"><b>Reply to carer:</b> '+h(f.response)+'</div>':'');
+  if(R)o+='<label class="f" for="respIn">'+(R.status==='closed'?'Why no change is needed (the carer sees this)':R.status==='resolved'?'What changed (the carer sees this)':'Reply to the carer (optional)')+'</label><textarea id="respIn">'+h(f.response||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="fbSave" data-id="'+h(f.id)+'">'+(R.status==='closed'?'Close without change':R.status==='resolved'?'Mark resolved':'Save')+'</button><button class="btn" data-a="fbRespCancel">Cancel</button></div>';
+  else if(f.status==='open'||f.status==='acknowledged')o+='<div class="row" style="margin-top:8px">'+(f.status==='open'?'<button class="btn sml" data-a="fbStatus" data-id="'+h(f.id)+'" data-s="acknowledged">Mark as seen</button>':'')+'<button class="btn sml" data-a="fbEdit" data-id="'+h(f.id)+'">Change goals for this</button><button class="btn sml pri" data-a="fbStatus" data-id="'+h(f.id)+'" data-s="resolved">Resolve</button><button class="btn sml" data-a="fbStatus" data-id="'+h(f.id)+'" data-s="closed">Close without change</button></div>';
+  else o+='<div style="margin-top:6px"><button class="btn link" data-a="fbStatus" data-id="'+h(f.id)+'" data-s="open">Reopen</button></div>';
+  return o+'</div>'}
+
+function clientView(){var c=client(ui.clientId);
+  var o='<button class="btn link" data-a="home">← All participants</button><p class="row" style="margin:4px 0 4px">'+(c.ndis?'<span class="chip ok">NDIS participant</span>':'')+'<span class="mute">'+h(c.suburb||'')+' · Coordinator: '+h(c.coordinator||'')+'</span></p>';
+  o+='<div class="tabs" role="tablist">'+[['goals','Goals and strategies'],['progress','Progress'],['shifts','Shifts'],['messages','Messages to carers'],['settings','Rating rule and review'],['history','Change history']].map(function(x){return '<button role="tab" aria-selected="'+(ui.tab===x[0])+'" data-a="tab" data-id="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(ui.tab==='goals')o+=goalsEditor(c);
+  if(ui.tab==='progress')o+='<div class="card">'+trendBlock(c.id)+'</div>'+carerTable(c.id)+latestRatings(c.id);
+  if(ui.tab==='shifts')o+=shiftTable(c.id);
+  if(ui.tab==='messages')o+=msgPanel(c);
+  if(ui.tab==='settings')o+=settingsPanel(c);
+  if(ui.tab==='history')o+=historyList(c.id);
+  return o}
+function reasonBox(){var fb=ui.fbLink?D().feedback.filter(function(f){return f.id===ui.fbLink})[0]:null;
+  return '<div class="card" style="margin-bottom:14px">'+(fb?'<div class="note am" style="margin-bottom:8px">Changes you make now are recorded against '+h(first(fb.from))+'’s suggestion: "'+h(fb.text.slice(0,120))+'" <button class="btn link" data-a="fbUnlink">Stop linking</button></div>':'')+'<label class="f" for="reasonIn" style="margin-top:0">Reason for changes (recorded in the change history)</label><input id="reasonIn" type="text" value="'+h(ui.reason)+'" placeholder="e.g. Reviewed with Brent and his sister on 12 Dec; NDIS plan goal 2"></div>'}
+function goalsEditor(c){var gs=goalsOf(c.id),E=ui.editing||{};var o=reasonBox();
+  if(!gs.length)o+='<div class="card empty" style="margin-bottom:14px">No goals yet. For NDIS participants, start from the goals in their NDIS plan.</div>';
+  gs.forEach(function(g,gi){var ss=stratsOf(g.id);o+='<div class="card" style="margin-bottom:14px">';
+    if(E.kind==='goal'&&E.id===g.id)o+='<label class="f" for="eTitle" style="margin-top:0">Goal</label><input type="text" id="eTitle" value="'+h(g.title)+'"><label class="f" for="eDesc">Description</label><textarea id="eDesc">'+h(g.description||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="saveGoal" data-id="'+h(g.id)+'">Save goal</button><button class="btn" data-a="cancelEdit">Cancel</button></div>';
+    else o+='<div class="eyebrow">Goal '+(gi+1)+' of '+gs.length+'</div><div class="spread" style="align-items:flex-start;margin-top:2px"><div style="flex:1;min-width:220px"><h3 style="font-family:var(--f-display);font-size:19px;font-weight:600">'+h(g.title)+'</h3>'+(g.description?'<p class="sm mute">'+h(g.description)+'</p>':'')+'<div class="row"><span class="chip'+(g.reviewed_at?' ok':' am')+'">'+(g.reviewed_at?'Reviewed '+h(dDate(g.reviewed_at)):'Not reviewed in this app yet')+'</span>'+(g.source==='shiftcare_import'?'<span class="chip">From ShiftCare</span>':'')+'</div></div><div class="row"><button class="btn sml" data-a="editGoal" data-id="'+h(g.id)+'">Edit</button><button class="btn sml" data-a="goalRev" data-id="'+h(g.id)+'">Mark reviewed</button>'+(ui.confirm===g.id?'<button class="btn sml warn" data-a="archGoal" data-id="'+h(g.id)+'">Confirm remove</button>':'<button class="btn sml warn" data-a="askArch" data-id="'+h(g.id)+'">Remove</button>')+'</div></div>';
+    o+='<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Strategies carers rate ('+ss.length+')</b>';
+    ss.forEach(function(st,si){if(E.kind==='strat'&&E.id===st.id)o+='<div class="sedit"><label class="f" for="eStrat" style="margin-top:0">Strategy</label><input type="text" id="eStrat" value="'+h(st.text)+'"><label class="f" for="eGuide">Guidance for carers (optional)</label><textarea id="eGuide">'+h(st.guidance||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="saveStrat" data-id="'+h(st.id)+'">Save strategy</button><button class="btn" data-a="cancelEdit">Cancel</button></div></div>';
+      else o+='<div class="srow2"><span class="snum">'+(si+1)+'</span><div class="t"><div style="font-weight:600">'+h(st.text)+'</div>'+(st.guidance?'<div class="sm mute">'+h(st.guidance)+'</div>':'')+'</div><div class="row"><button class="btn sml" data-a="editStrat" data-id="'+h(st.id)+'">Edit</button>'+(ui.confirm===st.id?'<button class="btn sml warn" data-a="archStrat" data-id="'+h(st.id)+'">Confirm</button>':'<button class="btn sml warn" data-a="askArch" data-id="'+h(st.id)+'">Remove</button>')+'</div></div>'});
+    if(!ss.length&&!(E.kind==='newStrat'&&E.gid===g.id))o+='<p class="note am sm" style="margin:8px 0">No strategies yet. Carers can’t rate this goal until it has at least one.</p>';
+    if(E.kind==='newStrat'&&E.gid===g.id)o+='<div class="sedit"><label class="f" for="eStrat" style="margin-top:0">New strategy</label><input type="text" id="eStrat" placeholder="What the carer does on shift"><label class="f" for="eGuide">Guidance for carers (optional)</label><textarea id="eGuide" placeholder="How to do it well, what to watch for"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="addStrat" data-id="'+h(g.id)+'">Add strategy</button><button class="btn" data-a="cancelEdit">Cancel</button></div></div>';
+    else o+='<button class="btn sml" data-a="newStrat" data-id="'+h(g.id)+'" style="margin-top:8px">+ Add a strategy</button>';
+    o+='</div></div>'});
+  if(E.kind==='newGoal')o+='<div class="card"><label class="f" for="eTitle" style="margin-top:0">New goal</label><input type="text" id="eTitle" placeholder="In the participant’s words, e.g. I would like to cook my own meals"><label class="f" for="eDesc">Description (optional)</label><textarea id="eDesc"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="addGoal">Add goal</button><button class="btn" data-a="cancelEdit">Cancel</button></div></div>';
+  else o+='<button class="btn" data-a="newGoal">+ Add a goal</button>';
+  return o}
+function carerTable(cid){var by={};shiftsOf(cid).forEach(function(s){var st=shiftState(s).k;if(st==='upcoming')return;var r=(by[s.carer||'Unassigned']=by[s.carer||'Unassigned']||{n:0,due:0,rated:0,expl:0,over:0,lag:[],avg:[]});r.n++;if(st==='rated'){r.rated++;var av=avgStars(ratingsOf(s.id));if(av)r.avg.push(av);if(s.rated_at)r.lag.push((t(s.rated_at)-t(s.end))/36e5)}if(st==='explained')r.expl++;if(st==='overdue')r.over++;});
+  var rows=Object.keys(by);return '<h2>By carer</h2><div class="card scroll">'+(rows.length?'<table class="stk"><thead><tr><th>Carer</th><th class="n">Shifts</th><th class="n">Rated</th><th class="n">Explained</th><th class="n">Not rated</th><th class="n">Avg hours to rate</th><th class="n">Avg stars</th></tr></thead><tbody>'+rows.map(function(k){var r=by[k];return '<tr><td data-l="Carer">'+h(k)+'</td><td class="n" data-l="Shifts">'+r.n+'</td><td class="n" data-l="Rated">'+r.rated+'</td><td class="n" data-l="Explained">'+r.expl+'</td><td class="n" data-l="Not rated">'+(r.over?'<b style="color:var(--claret)">'+r.over+'</b>':0)+'</td><td class="n" data-l="Avg hours to rate">'+(r.lag.length?(r.lag.reduce(function(a,b){return a+b},0)/r.lag.length).toFixed(1):'–')+'</td><td class="n" data-l="Avg stars">'+(r.avg.length?(r.avg.reduce(function(a,b){return a+b},0)/r.avg.length).toFixed(1):'–')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No shifts yet.</div>')+'</div>'}
+function shiftTable(cid){var sh=shiftsOf(cid).slice().sort(function(a,b){return t(b.start)-t(a.start)});return '<div class="card scroll">'+(sh.length?'<table class="stk"><thead><tr><th>Shift</th><th>Carer</th><th>Status</th><th class="n">Rated after shift end</th></tr></thead><tbody>'+sh.map(function(s){var st=shiftState(s);return '<tr><td data-l="Shift">'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</td><td data-l="Carer">'+h(s.carer||'Unassigned')+'</td><td data-l="Status"><span class="chip '+st.c+'">'+h(st.t)+'</span></td><td class="n" data-l="Rated after shift end">'+(s.rated_at?Math.max(0,(t(s.rated_at)-t(s.end))/36e5).toFixed(1)+'h':'–')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No shifts in ShiftCare for the last 14 days.</div>')+'<p class="sm mute" style="margin-top:8px">Shifts come from ShiftCare every 30 minutes. Shifts before the app started ('+h(dDate(client(cid).tracking_from))+') are optional.</p></div>'}
+function msgPanel(c){var carers=D().carers.filter(function(u){return shiftsOf(c.id).some(function(s){return s.staff_id===u.staff_id})});
+  var ms=D().messages.filter(function(m){return m.client_id===c.id});
+  var o='<div class="card"><b>Send a message to carers</b><p class="sm mute" style="margin:2px 0 8px">It shows at the top of their screen until it expires. Use it for reminders, changes in the client’s situation or praise.</p><label class="f" for="msgTo" style="margin-top:0">To</label><select id="msgTo"><option value="">All carers working with '+h(first(c.name))+'</option>'+carers.map(function(u){return '<option value="'+h(u.id)+'">'+h(u.name)+'</option>'}).join('')+'</select><label class="f" for="msgText">Message</label><textarea id="msgText" placeholder="e.g. Brent has a new walking frame, please encourage him to use it on outings"></textarea><label class="f" for="msgDays">Show for</label><select id="msgDays" style="width:auto">'+[1,3,7,14,30].map(function(d){return '<option value="'+d+'"'+(d===7?' selected':'')+'>'+d+' day'+(d>1?'s':'')+'</option>'}).join('')+'</select><div class="row" style="margin-top:10px"><button class="btn pri" data-a="msgSend" data-id="'+h(c.id)+'">Send</button></div></div>';
+  o+='<h2>Sent</h2><div class="card">'+(ms.length?ms.map(function(m){var live=!m.withdrawn&&t(m.expires_at)>now();return '<div class="fb"><div class="spread"><b>To '+h(m.to_name||'all carers')+'</b><span class="sm mute">'+h(first(m.from))+', '+h(dDay(m.at))+'</span></div><p style="margin:6px 0">'+h(m.text)+'</p><div class="row"><span class="chip '+(live?'ok':'')+'">'+(m.withdrawn?'Withdrawn':live?'Showing until '+h(dDay(m.expires_at)):'Expired')+'</span><span class="sm mute">'+(m.reads.length?'Read by '+m.reads.map(function(r){return h(first(r.name))+' ('+h(dDay(r.at))+')'}).join(', '):'Not read yet')+'</span>'+(live?'<button class="btn link" data-a="msgWithdraw" data-id="'+h(m.id)+'">Withdraw</button>':'')+'</div></div>'}).join(''):'<div class="empty">No messages yet.</div>')+'</div>';
+  return o}
+function settingsPanel(c){var fe=ui.freqEdit;var next=new Date(now()+365*DAYMS).toISOString().slice(0,10);var today=new Date().toISOString().slice(0,10);
+  var o='<div class="grid2"><div class="card"><b>How often carers rate</b>';
+  if(fe)o+='<div class="opts one" style="margin-top:10px">'+['shift','3d','week'].map(function(k){return '<button class="opt" data-a="freqPick" data-id="'+k+'" aria-pressed="'+(fe.v===k)+'"><b>'+FREQ[k]+'</b><span>'+FREQX[k]+'</span></button>'}).join('')+'</div>'+(fe.v!=='shift'?'<label class="f" for="freqWhy">Reason</label><input type="text" id="freqWhy" value="'+h(c.freq_reason||'')+'" placeholder="e.g. Short daily shifts, mostly transport">':'')+'<div class="row" style="margin-top:10px"><button class="btn pri" data-a="freqSave">Save</button><button class="btn" data-a="freqCancel">Cancel</button></div>';
+  else o+='<div class="spread" style="margin-top:6px"><b style="font-size:19px">'+h(FREQ[c.freq])+'</b><button class="btn sml" data-a="freqEdit">Change</button></div><p class="sm mute" style="margin-top:6px">'+h(FREQX[c.freq])+'</p>'+(c.freq_reason&&c.freq!=='shift'?'<p class="sm mute">Reason: '+h(c.freq_reason)+'</p>':'');
+  o+='</div><div class="card"><b>Goal review</b><p class="sm mute" style="margin:4px 0 8px">Review goals and strategies with the participant and family at least every 12 months, and at each NDIS plan review.</p><b style="font-size:19px">'+(c.review_due?(c.review_due<today?'<span style="color:var(--claret)">Overdue since '+h(dDate(c.review_due+'T12:00:00Z'))+'</span>':'Next review '+h(dDate(c.review_due+'T12:00:00Z'))):'No review date set')+'</b><label class="f" for="revDate">Review done today. Next review due</label><input type="date" id="revDate" value="'+next+'"><label class="row sm" style="margin-top:8px"><input type="checkbox" id="revMark" checked style="width:18px;height:18px"> Mark all goals as reviewed today</label><div class="row" style="margin-top:10px"><button class="btn pri" data-a="review">Record review</button></div></div></div>';
+  return o}
+function historyList(cid){var hs=D().history.filter(function(x){return x.client_id===cid});return '<div class="card">'+(hs.length?hs.map(function(x){return '<div class="fb"><div class="spread"><b>'+h(x.what)+'</b><span class="sm mute">'+h(first(x.by||''))+', '+h(dDay(x.at))+' '+h(dTime(x.at))+'</span></div>'+(x.detail?'<div class="sm">'+h(x.detail)+'</div>':'')+(x.reason?'<div class="sm mute">Reason: '+h(x.reason)+'</div>':'')+'</div>'}).join(''):'<div class="empty">No changes recorded yet.</div>')+'</div>'}
+
+/* ---------------- render ---------------- */
+function render(){
+  var app=$('app'),tt='Goals',ll='';
+  if(!S.D){$('who').innerHTML='';$('hTitle').textContent='Goals and strategies';$('hLede').textContent='Rate how your client is going with their goals after each shift.';app.innerHTML=signInView();var ci=$('codeIn');if(ci)ci.focus();return}
+  var me=D().me;$('who').innerHTML=h(me.name)+'<button data-a="signout">Sign out</button>';
+  var html='';
+  if(!isCoord()){
+    if(ui.view==='rate'){tt='Rate this shift';ll='One tap per strategy.';html=rateView()}
+    else if(ui.view==='plan'){tt='Goals and strategies';ll='What to work on with this client, and how.';html=planView()}
+    else if(ui.view==='history'){tt='Your rating history';ll='';html=historyView()}
+    else if(ui.view==='done'){tt='Thanks, that’s sent';ll='Your ratings are with '+first(client((shift(ui.shiftId)||{}).client_id).coordinator||'the coordinator')+'.';html='<div class="panel"><div class="pbody"><div class="note"><b>Sent.</b> '+h(first(client((shift(ui.shiftId)||{}).client_id).coordinator||'The coordinator'))+' can see your ratings now.</div><div class="card">'+trendBlock((shift(ui.shiftId)||{}).client_id)+'</div><button class="btn pri" data-a="home">Back to your shifts</button></div></div>'}
+    else{tt='Hi '+first(me.name);ll='Your shifts, your clients’ goals and how they’re going.';html=carerHome()}
+  }else{
+    if(ui.view==='client'&&ui.clientId){tt=client(ui.clientId).name;ll='Goals, strategies, ratings and messages. Every change is logged.';html=clientView()}
+    else{tt='Goals and ratings';ll=first(me.name)+'’s view: who has rated, what carers have suggested, and how participants are going.';html=coordDash()}
+  }
+  if(D().preview)html='<div class="note am" style="margin-bottom:14px"><b>Preview:</b> you are seeing '+h(me.name)+'’s screen with the staff test code. Nothing you do here is saved.</div>'+html;
+  if((ui.view==='home'||!ui.view)&&!D().preview)html=notifCard()+html;
+  $('hTitle').textContent=tt;$('hLede').textContent=ll;app.innerHTML=html;
+}
+function go(v,extra){Object.assign(ui,{view:v},extra||{});window.scrollTo(0,0);render()}
+function nextUnrated(){var el=[].slice.call(document.querySelectorAll('[data-strat]')).filter(function(e){return !e.classList.contains('isdone')})[0];if(el){var r=el.getBoundingClientRect();if(r.top>window.innerHeight*0.6||r.top<0)el.scrollIntoView({block:'center',behavior:'smooth'})}}
+function val(id){var e=$(id);return e?e.value:''}
+function keepDraft(){if(!draft)return;var f=$('fbText');if(f)draft.fb=f.value;var g=$('fbGoal');if(g)draft.fbGoal=g.value;var n=$('noteIn');if(n)draft.note=n.value}
+function reasonVal(){var r=$('reasonIn');if(r)ui.reason=r.value;return ui.reason}
+
+document.addEventListener('input',function(e){if(e.target.id==='codeIn'){var v=e.target.value.replace(/\D/g,'');if(v.length===(ui.testMode?8:6))verify(v)}if(e.target.id==='reasonIn')ui.reason=e.target.value});
+function sendCode(){ui.busy=true;ui.codeErr='';render();api('send_code',S.u?{}:{mobile:ui.mobile||''}).then(function(j){ui.busy=false;if(j.ok){ui.codeSent=true;toast(j.via==='sms'?'Code sent by text':'Code sent by email')}else{ui.codeErr=ERR[j.error]||'Something went wrong. Please try again.';ui.codeSent=true}render()}).catch(function(){ui.busy=false;ui.codeErr='No connection. Please try again.';render()})}
+function verify(code){if(ui.busy)return;ui.busy=true;render();api('verify',S.u?{code:code}:{code:code,mobile:ui.mobile||''}).then(function(j){ui.busy=false;if(j.ok){S.s=j.session;if(j.u){S.u=j.u;store.set('tgc_goals_u',j.u)}store.set('tgc_goals_s',S.s);reload().then(function(){if(!S.D)return;setupPush()})}else{ui.codeErr=ERR[j.error]||'That didn’t work. Please try again.';render()}}).catch(function(){ui.busy=false;ui.codeErr='No connection. Please try again.';render()})}
+
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id;
+  if(b.getAttribute('aria-disabled')==='true'&&a!=='submit')return;
+  var done=function(msg){return function(j){ui.busy=false;if(j&&j.ok)return reload(msg);toast(j&&j.error==='preview_read_only'?'Preview only: nothing is saved':'That didn’t save ('+((j&&j.error)||'error')+'). Please try again.');render()}};
+  var fail=function(){ui.busy=false;toast('No connection. Please try again.');render()};
+  switch(a){
+  case 'sendCode':ui.testMode=false;sendCode();break;
+  case 'useTest':ui.codeSent=true;ui.testMode=true;ui.codeErr='';render();break;
+  case 'verify':verify(val('codeIn').replace(/\D/g,''));break;
+  case 'signout':S.s='';S.D=null;ui.codeSent=false;store.set('tgc_goals_s','');if(!S.u)S.hello=null;hello();break;
+  case 'mobileGo':var mv=val('mobIn').replace(/[^0-9+]/g,'');if(mv.replace(/\D/g,'').length<9){toast('Type your mobile number');return}ui.mobile=mv;ui.testMode=false;S.hello={ok:true,first:'',via:'sms',hint:'mobile '+mv,role:''};sendCode();break;
+  case 'mobileTest':var mt2=val('mobIn').replace(/[^0-9+]/g,'');if(mt2.replace(/\D/g,'').length<9){toast('Type the mobile number of the person to preview');return}ui.mobile=mt2;S.hello={ok:true,first:'',via:'sms',hint:'mobile '+mt2,role:''};ui.codeSent=true;ui.testMode=true;render();break;
+  case 'notifOn':enablePush();break;
+  case 'notifTest':testPush();break;
+  case 'hideInstall':store.set('tgc_goals_hide_install','1');render();break;
+  case 'home':draft=null;go('home',{editing:null,confirm:null,fbFor:null});break;
+  case 'open':draft=null;go('rate',{shiftId:id});break;
+  case 'plan':keepDraft();go('plan',{clientId:id,back:ui.view==='rate'?'backRate':'home'});break;
+  case 'backRate':go('rate');break;
+  case 'history':go('history');break;
+  case 'mode':keepDraft();draft.skip=id==='skip';draft.err='';render();break;
+  case 'skipR':keepDraft();draft.skipR=id;draft.err='';render();break;
+  case 'star':keepDraft();draft.stars[b.dataset.s]=+b.dataset.n;delete draft.na[b.dataset.s];draft.err='';render();nextUnrated();break;
+  case 'na':keepDraft();draft.na[b.dataset.s]=!draft.na[b.dataset.s];if(draft.na[b.dataset.s])delete draft.stars[b.dataset.s];draft.err='';render();nextUnrated();break;
+  case 'submit':keepDraft();submitRating();break;
+  case 'msgRead':api('msg_read',{id:id}).then(done('Thanks')).catch(fail);break;
+  case 'fbNew':ui.fbFor=ui.fbFor===id?null:id;render();break;
+  case 'fbCancel':ui.fbFor=null;render();break;
+  case 'fbSend':var tx=val('fbText').trim();if(!tx){toast('Write what should change');return}ui.fbFor=null;api('feedback_add',{client_id:id,goal_id:val('fbGoal'),text:tx}).then(done('Sent to the coordinator')).catch(fail);break;
+  /* coordinator */
+  case 'client':go('client',{clientId:id,tab:'goals',editing:null,confirm:null,freqEdit:null});break;
+  case 'tab':ui.tab=id;ui.editing=null;ui.confirm=null;render();break;
+  case 'editGoal':reasonVal();ui.editing={kind:'goal',id:id};render();break;
+  case 'editStrat':reasonVal();ui.editing={kind:'strat',id:id};render();break;
+  case 'newStrat':reasonVal();ui.editing={kind:'newStrat',gid:id};render();setTimeout(function(){var x=$('eStrat');if(x)x.focus()},30);break;
+  case 'newGoal':reasonVal();ui.editing={kind:'newGoal'};render();setTimeout(function(){var x=$('eTitle');if(x)x.focus()},30);break;
+  case 'cancelEdit':reasonVal();ui.editing=null;render();break;
+  case 'askArch':reasonVal();ui.confirm=id;render();break;
+  case 'saveGoal':case 'addGoal':var gt=val('eTitle').trim();if(!gt){toast('Write the goal');return}api('goal_save',{id:a==='saveGoal'?id:'',client_id:ui.clientId,title:gt,description:val('eDesc'),reason:reasonVal(),feedback_id:ui.fbLink||''}).then(function(j){ui.editing=null;return done('Goal saved')(j)}).catch(fail);break;
+  case 'saveStrat':case 'addStrat':var stx=val('eStrat').trim();if(!stx){toast('Write the strategy');return}api('strat_save',{id:a==='saveStrat'?id:'',goal_id:a==='addStrat'?id:'',text:stx,guidance:val('eGuide'),reason:reasonVal(),feedback_id:ui.fbLink||''}).then(function(j){ui.editing=null;return done('Strategy saved')(j)}).catch(fail);break;
+  case 'archGoal':api('goal_archive',{id:id,reason:reasonVal(),feedback_id:ui.fbLink||''}).then(function(j){ui.confirm=null;return done('Goal removed')(j)}).catch(fail);break;
+  case 'archStrat':api('strat_archive',{id:id,reason:reasonVal(),feedback_id:ui.fbLink||''}).then(function(j){ui.confirm=null;return done('Strategy removed')(j)}).catch(fail);break;
+  case 'goalRev':api('goal_reviewed',{id:id,reason:reasonVal()}).then(done('Marked as reviewed')).catch(fail);break;
+  case 'fbStatus':var st=b.dataset.s;if(st==='resolved'||st==='closed'){ui.respond={id:id,status:st};render();setTimeout(function(){var x=$('respIn');if(x)x.focus()},30)}else api('feedback_update',{id:id,status:st}).then(done(st==='open'?'Reopened':'Marked as seen')).catch(fail);break;
+  case 'fbRespCancel':ui.respond=null;render();break;
+  case 'fbSave':var R=ui.respond;var rt=val('respIn').trim();if(R.status==='closed'&&!rt){toast('Say briefly why no change is needed');return}api('feedback_update',{id:id,status:R.status,response:rt}).then(function(j){ui.respond=null;return done(R.status==='resolved'?'Resolved':'Closed')(j)}).catch(fail);break;
+  case 'fbEdit':var f=D().feedback.filter(function(x){return x.id===id})[0];ui.fbLink=id;ui.reason='Carer suggestion from '+first(f.from)+', '+dDay(f.at);api('feedback_update',{id:id,status:'acknowledged',response:f.response||''});go('client',{clientId:f.client_id,tab:'goals'});toast('Changes now are linked to this suggestion');break;
+  case 'fbUnlink':ui.fbLink=null;render();break;
+  case 'msgSend':var mt=val('msgText').trim();if(!mt){toast('Write the message');return}api('msg_send',{client_id:id,to_user:val('msgTo'),text:mt,days:+val('msgDays')||7}).then(done('Message sent')).catch(fail);break;
+  case 'msgWithdraw':api('msg_withdraw',{id:id}).then(done('Withdrawn')).catch(fail);break;
+  case 'freqEdit':ui.freqEdit={v:client(ui.clientId).freq};render();break;
+  case 'freqPick':ui.freqEdit.v=id;render();break;
+  case 'freqCancel':ui.freqEdit=null;render();break;
+  case 'freqSave':var fv=ui.freqEdit.v,why=val('freqWhy').trim();if(fv!=='shift'&&!why){toast('Add a reason for rating less often');return}api('client_set',{client_id:ui.clientId,freq:fv,freq_reason:why}).then(function(j){ui.freqEdit=null;return done('Saved')(j)}).catch(fail);break;
+  case 'review':var rd=val('revDate');if(!rd){toast('Pick the next review date');return}api('client_set',{client_id:ui.clientId,review_due:rd,mark_goals:$('revMark').checked,reason:reasonVal()}).then(done('Review recorded')).catch(fail);break;
+  }
+});
+function submitRating(){var s=shift(ui.shiftId),gs=goalsOf(s.client_id),all=[];gs.forEach(function(g){all=all.concat(stratsOf(g.id))});
+  if(draft.skip){if(!draft.skipR){draft.err='Pick a reason';render();return}}
+  else{var left=all.filter(function(x){return !draft.stars[x.id]&&!draft.na[x.id]}).length;if(left){draft.err=left+' still to rate';render();return}if(!all.some(function(x){return draft.stars[x.id]})){draft.err='Rate at least one strategy, or choose "Goals weren’t worked on"';render();return}}
+  ui.busy=true;render();
+  var items=all.map(function(x){return{strategy_id:x.id,stars:draft.stars[x.id]||null,na:!!draft.na[x.id]}});
+  api('rate',{shift_id:s.id,items:draft.skip?[]:items,skip:draft.skip?draft.skipR:'',note:draft.note,feedback:draft.fb,feedback_goal:draft.fbGoal}).then(function(j){ui.busy=false;if(j.ok){draft=null;return reload().then(function(){go('done')})}draft.err=j.error==='preview_read_only'?'Preview only: ratings aren’t saved':'Didn’t send ('+(j.error||'error')+'). Please try again.';render()}).catch(function(){ui.busy=false;draft.err='No connection. Your ratings are still here; try Send again.';render()})}
+
+/* ---------------- home screen + notifications ---------------- */
+var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+var reg=null,pushOn=false;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){reg=r;checkPush()}).catch(function(){});
+  navigator.serviceWorker.addEventListener('message',function(ev){if(ev.data&&ev.data.type==='push'&&S.s)reload()})}
+function checkPush(){if(!reg||!canPush||Notification.permission!=='granted'){pushOn=false;return}reg.pushManager.getSubscription().then(function(s){var was=pushOn;pushOn=!!s;if(s&&S.s)regSub(s);if(was!==pushOn&&S.D)render()})}
+function u8(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function device(){return (isIOS?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Desktop')+(standalone?' (Home Screen)':' (browser)')}
+function regSub(s){return fetch(CFG.push+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:S.s,sub:s.toJSON(),device:device()})}).then(function(r){return r.json()})}
+function enablePush(){if(isIOS&&!standalone){toast('First add Goals to your Home Screen (see the steps).');return}
+  if(!canPush||!reg){toast('This browser can\u2019t show notifications.');return}
+  Notification.requestPermission().then(function(p){if(p!=='granted'){toast('Notifications are blocked. Allow them for this site in your settings.');render();return}
+    return fetch(CFG.push+'/key').then(function(r){return r.json()}).then(function(k){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.publicKey)})})})
+    .then(function(s){return regSub(s).then(function(j){if(j.ok){pushOn=true;render();testPush()}else toast(j.error==='preview_read_only'?'Preview only: notifications aren\u2019t set up':'Couldn\u2019t turn on notifications. Try again.')})})}).catch(function(){toast('Couldn\u2019t turn on notifications. Try again.')})}
+function testPush(){if(!reg)return;reg.pushManager.getSubscription().then(function(s){if(!s)return;return fetch(CFG.push+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:S.s,endpoint:s.endpoint})}).then(function(r){return r.json()}).then(function(j){toast(j.ok?'Test notification sent':'The test didn\u2019t go through')})})}
+function setupPush(){checkPush()}
+function notifCard(){
+  if(pushOn)return '';
+  if(isIOS&&!standalone){if(store.get('tgc_goals_hide_install'))return '';return '<div class="card" style="margin-bottom:14px"><div class="spread"><b>Put Goals on your Home Screen</b><button class="btn link" data-a="hideInstall">Hide</button></div><ol class="sm" style="margin:8px 0 0;padding-left:20px"><li>Tap the <b>Share</b> button at the bottom of Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Goals</b> from your Home Screen, sign in once, and tap <b>Turn on notifications</b>.</li></ol><p class="sm mute" style="margin:8px 0 0">iPhones only send notifications to apps on the Home Screen.</p></div>'}
+  if(!canPush)return '';
+  if(Notification.permission==='denied')return '<div class="note am sm" style="margin-bottom:14px">Notifications are blocked for this app. To get them, allow notifications for it in your phone or browser settings.</div>';
+  var who=isCoord()?'when a carer suggests a change':'when a shift is ready to rate, or there\u2019s a message for you';
+  return '<div class="card" style="margin-bottom:14px"><div class="spread"><div><b>Get notifications</b><div class="sm mute">We\u2019ll let you know '+who+'.</div></div><button class="btn pri" data-a="notifOn">Turn on notifications</button></div>'+(!standalone&&!isIOS?'<p class="sm mute" style="margin:8px 0 0">Tip: add this page to your home screen (browser menu, then <b>Install app</b> or <b>Add to Home screen</b>).</p>':'')+'</div>';
+}
+
+/* ---------------- boot ---------------- */
+if(S.s){api('boot').then(function(j){if(j.ok){S.D=j;render();checkPush()}else{S.s='';store.set('tgc_goals_s','');hello()}}).catch(function(){$('app').innerHTML='<div class="card empty">Can’t connect. Check your signal and reload.</div>'})}else hello();
+function hello(){if(!S.u){S.hello={mobile:true};render();return}api('hello').then(function(j){S.hello=j;render()}).catch(function(){$('app').innerHTML='<div class="card empty">Can’t connect. Check your signal and reload.</div>'})}
+})();
+</script>
+</body>
+</html>
