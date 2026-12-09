@@ -160,13 +160,13 @@ function finishHtml(){var n=Object.keys(S.answers).length;
  return '<div class="eyebrow">Finish</div><h2>Send your answers</h2><p>You’ve answered '+n+' of '+QS.length+' questions.'+(n<QS.length?' Swipe back to answer the rest.':'')+'</p>'+(S.known?'':'<p class="sm mute">Recording this for: <b>'+h(S.name||'(add your name on the first page)')+'</b></p>')+'<button class="btn pri" id="send" '+(n<QS.length||S.busy||(!S.known&&!S.name)?'disabled':'')+'>'+(S.busy?'Sending…':'Send my answers')+'</button><p class="sm mute">Your answers, score and the time you took are recorded so we have a record that you completed this introduction.</p><div id="err"></div>'}
 
 var A=[],cur=0;
-function build(keep){A=slides();var d=$('deck');var sl=keep?d.scrollLeft:0;d.innerHTML=A.map(function(x){return '<section class="slide"><div class="inner">'+x.html+'</div></section>'}).join('');d.scrollLeft=sl;dots();upd()}
+function build(keep){A=slides();window.__A=A;var d=$('deck');var sl=keep?d.scrollLeft:0;d.innerHTML=A.map(function(x){return '<section class="slide"><div class="inner">'+x.html+'</div></section>'}).join('');d.scrollLeft=sl;dots();upd()}
 function dots(){$('dots').innerHTML=A.map(function(x,i){return '<i class="'+(i===cur?'on':x.quiz?'q':'')+'"></i>'}).join('')}
 function idx(){var d=$('deck');return Math.round(d.scrollLeft/d.clientWidth)}
 function go(i){i=Math.max(0,Math.min(A.length-1,i));$('deck').scrollTo({left:i*$('deck').clientWidth,behavior:'smooth'})}
 function upd(){$('bar').style.width=Math.round((cur+1)/A.length*100)+'%';$('where').textContent=A[cur]?A[cur].t:'';$('prev').disabled=cur===0;$('next').textContent=cur===A.length-1?'Done':(cur===A.length-2?'Finish ›':'Next ›');$('next').disabled=cur===A.length-1;
   var ds=$('dots').children;for(var k=0;k<ds.length;k++)ds[k].className=k===cur?'on':(A[k].quiz?'q':'')}
-$('deck').addEventListener('scroll',function(){var i=idx();if(i!==cur){cur=i;upd();keepName();if(speaking)speak()}});
+$('deck').addEventListener('scroll',function(){var i=idx();if(i!==cur){cur=i;upd();keepName();if(speaking)playCur()}});
 $('prev').onclick=function(){go(cur-1)};$('next').onclick=function(){keepName();if(cur===0&&!S.known&&!S.name){var n=$('nm');if(n)n.focus();flash('Please add your name first');return}go(cur+1)};
 document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')go(cur-1)});
 function keepName(){var n=$('nm');if(n)S.name=n.value.trim()}
@@ -189,7 +189,15 @@ function queue(){var t=A[cur]&&A[cur].say;if(!t)return;var parts=t.match(/[^.!?]
 function noSound(err){flash(IOS?'No sound? Turn off silent mode (the switch on the side of your iPhone) and turn the volume up.':'No sound? Check your volume is up. If it still doesn’t play, try Chrome, Edge or Safari.')}
 function speak(){if(!synth)return;if(synth.speaking||synth.pending){synth.cancel();setTimeout(queue,150)}else queue()}
 if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=function(){};
-$('listen').onclick=function(){if(!synth){flash('Read aloud isn’t available on this device');return}speaking=!speaking;this.setAttribute('aria-pressed',speaking);this.textContent=speaking?'Stop reading':'Read aloud';if(speaking)speak();else synth.cancel()};
+var AUD='https://heguurvygjfodakutxvg.supabase.co/storage/v1/object/public/goals-audio/';
+function hsh(x){var h=5381;for(var i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return h.toString(36)}
+var player=new Audio();player.preload='auto';var useTts=false;
+function playCur(){var x=A[cur];if(!x||!x.say||x.t==='Finish'){player.pause();return}
+  if(useTts){speak();return}
+  player.src=AUD+TRACK+'-'+hsh(x.say)+'.mp3';var p=player.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError'){stopListen();flash('Tap Read aloud again to start the sound.')}else{useTts=true;speak()}})}
+player.onerror=function(){if(speaking){useTts=true;speak()}};
+function stopListen(){speaking=false;var b=$('listen');b.setAttribute('aria-pressed','false');b.textContent='Read aloud';player.pause();if(synth)synth.cancel()}
+$('listen').onclick=function(){if(speaking){stopListen();return}speaking=true;this.setAttribute('aria-pressed','true');this.textContent='Stop reading';playCur()};
 window.addEventListener('resize',function(){$('deck').scrollLeft=cur*$('deck').clientWidth});
 if(TRACK==='coord')setTrack('coord');
 build(false);
