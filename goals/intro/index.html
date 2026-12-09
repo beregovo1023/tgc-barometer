@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163A5F">
+<title>Goals that guide every shift – The Good Companion</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--bg:#F6F4EF;--card:#FFFFFF;--sunk:#FBF4E6;--ink:#1D2733;--mute:#5A6573;--line:#DDE3EA;--navy:#163A5F;--amber:#A86E12;--ambg:#FBF0DC;--teal:#1E6B5C;--tealbg:#E4F1EE;--claret:#A3392B;--clbg:#FBE7E3;--gold:#E9B860;--focus:#2B6CB0;
+--f-display:Georgia,"Times New Roman",serif;--f-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;padding:12px max(16px,4vw) 10px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.brand{font-family:var(--f-display);font-size:15px;font-weight:600}.brand span{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.meta{font-size:13px;opacity:.85;margin-top:6px;display:flex;justify-content:space-between}
+.listen{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.listen[aria-pressed=true]{background:#fff;color:var(--navy)}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:18px max(16px,4vw) 24px;display:flex;justify-content:center}
+.inner{width:min(640px,100%);display:grid;gap:14px;align-content:start}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--amber)}
+h1{font-family:var(--f-display);font-size:clamp(26px,6vw,36px);line-height:1.15;margin:0}
+h2{font-family:var(--f-display);font-size:clamp(22px,5vw,28px);line-height:1.2;margin:0}
+p{margin:0}
+.lead{font-size:18px;color:var(--ink)}
+.mute{color:var(--mute)}.sm{font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pts{display:grid;gap:10px}
+.pt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--tealbg);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.ic.am{background:var(--ambg);color:var(--amber)}.ic.cl{background:var(--clbg);color:var(--claret)}.ic.nv{background:#E6EEF7;color:var(--navy)}
+.pt b.hd{display:block}
+.loop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.loop div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.loop div b{display:block;font-family:var(--f-display);font-size:19px;color:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.col{border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--card)}
+.col h3{margin:0 0 6px;font-size:16px}
+.col ul{margin:0;padding-left:20px}.col li{margin:4px 0}
+.col.app{border-color:#C7D9EA;background:#F3F7FB}.col.sc{border-color:#E6DDC8;background:var(--sunk)}
+.stars{color:#C98A12;font-size:22px;letter-spacing:2px}
+.q{display:grid;gap:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px 14px;cursor:pointer;font-size:16px;min-height:48px}
+.opt[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#EEF3F8}
+.opt.right{border-color:var(--teal);background:var(--tealbg)}.opt.wrong{border-color:var(--claret);background:var(--clbg)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 18px;min-height:46px;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text]{border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;font-size:17px;background:var(--card)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));background:var(--sunk);border-top:1px solid var(--line)}
+.dots{display:flex;gap:4px;justify-content:center;flex:1;overflow:hidden}
+.dots i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--amber);width:16px;border-radius:4px}.dots i.q{background:#C7D9EA}
+.note{border-radius:12px;padding:12px 14px;background:var(--tealbg)}.note.am{background:var(--ambg)}.note.bad{background:var(--clbg)}
+.big{font-family:var(--f-display);font-size:56px;font-weight:700;color:var(--navy);line-height:1}
+.hint{font-size:13px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">The Good Companion <span>Australia</span></div><button class="listen" id="listen" aria-pressed="false">Read aloud</button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="meta"><span id="where">Introduction</span><span>About 8 minutes</span></div>
+</header>
+<main class="deck" id="deck"></main>
+<nav><button class="btn" id="prev">‹ Back</button><div class="dots" id="dots"></div><button class="btn pri" id="next">Next ›</button></nav>
+<script>
+(function(){
+var API='https://hasharon.app.n8n.cloud/webhook/tgc-goals-api';
+var q=new URLSearchParams(location.search);var U=(q.get('u')||'').replace(/[^a-f0-9]/gi,'').slice(0,64);
+var S={first:'',known:false,name:'',answers:{},t0:Date.now(),sent:false,result:null,busy:false};
+function $(id){return document.getElementById(id)}
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function api(a,d){var b=new URLSearchParams();b.set('p',JSON.stringify(Object.assign({action:a,u:U},d||{})));return fetch(API,{method:'POST',body:b}).then(function(r){return r.json()})}
+
+var QS=[
+ {id:'q1',q:'Why do we ask you to rate each strategy after a shift?',o:[['a','So the office can check you arrived on time'],['b','So that, over weeks, we can see whether each strategy is really helping the participant move towards their goal'],['c','Because ShiftCare needs it for payroll'],['d','To compare carers against each other']],why:'Ratings build a picture over time. When a strategy keeps scoring low, the coordinator can change it. When it scores well, we know it works. That is how measuring leads to better outcomes.'},
+ {id:'q2',q:'How does knowing the goals and strategies help you on shift?',o:[['a','It adds more tasks to every shift'],['b','It replaces the progress note'],['c','It focuses your time on what matters most to the participant'],['d','It means you no longer need to chat with the participant']],why:'The goals tell you what the participant is working towards, so the time you spend together counts for more.'},
+ {id:'q3',q:'A strategy no longer fits, because the participant has moved on. What should you do?',o:[['a','Tap “Suggest a change” in the app and tell the coordinator why'],['b','Keep giving it 1 star and say nothing'],['c','Change it yourself in ShiftCare'],['d','Ignore it']],why:'You see the participant most. Your suggestion goes straight to the coordinator, who reviews and updates the goals. You will see their reply in the app.'},
+ {id:'q4',q:'Once the app starts, which of these do you still do in ShiftCare?',o:[['a','Rate goals and strategies'],['b','Nothing. ShiftCare is no longer used'],['c','Only progress notes'],['d','Clock in and out, progress notes, incident reports and reading the care plan']],why:'ShiftCare stays for everything it does today. Only goal ratings move to the app, so nothing is done twice.'},
+ {id:'q5',q:'A colleague asks for the code texted to your phone so they can look at a participant’s goals. What do you do?',o:[['a','Share it, they work here too'],['b','Never share it. Everyone signs in with their own phone'],['c','Send them a screenshot instead'],['d','Post it in the team chat']],why:'NDIS participant information is private. Your code and link are for you only, and each person only sees the participants they work with.'},
+ {id:'q6',q:'The app shows an AI summary of your progress note. Which is true?',o:[['a','It sets your star ratings for you'],['b','It is sent to the participant’s family'],['c','It is a helper that links your note to the goals. You decide the ratings from what you saw'],['d','It marks your note out of 10']],why:'The summary helps you connect your note to the goals and gives ideas for next time. It can miss things, so the rating is always yours.'}
+];
+
+function slides(){var nm=S.first;var A=[];
+ A.push({t:'Welcome',html:'<div class="eyebrow">For support workers</div><h1>Goals that guide every shift</h1><p class="lead">'+(nm?'Hi '+h(nm)+'. ':'')+'In about 8 minutes you’ll see why we’re starting to rate participants’ goals after each shift, how it helps you and them, and how to keep their information safe.</p>'+
+   '<div class="pts"><div class="pt"><span class="ic nv">1</span><div><b>Swipe left</b> or tap Next to move on. Swipe right or tap Back to go back.</div></div><div class="pt"><span class="ic nv">2</span><div><b>Read aloud</b> at the top reads each page to you.</div></div><div class="pt"><span class="ic nv">3</span><div><b>A short quiz at the end</b> with 6 questions. Your answers come back to the office as your record of completion.</div></div></div>'+
+   (S.known?'':'<label class="sm" for="nm"><b>Your full name</b> (so we can record that you completed this)</label><input type="text" id="nm" autocomplete="name" placeholder="First and last name" value="'+h(S.name)+'">'),
+   say:'Goals that guide every shift. In about eight minutes you will see why we are starting to rate participants goals after each shift, how it helps you and them, and how to keep their information safe. Swipe left or tap next to move on. There is a short quiz at the end.'});
+ A.push({t:'Why goals',html:'<div class="eyebrow">The why</div><h2>Every NDIS participant has goals</h2><p class="lead">They are written in the participant’s own words: <i>“I would like to walk to the shops”</i>, <i>“I would like to cook my own meals”</i>.</p><p>Each goal has <b>strategies</b>: the practical things you do on shift to help, like going for a short walk together or cooking a simple meal side by side.</p><div class="note">You already do this work every day. Rating it simply makes it visible, so the participant, their family and the NDIS can see the progress you help create.</div>',
+   say:'Every NDIS participant has goals, written in their own words. Each goal has strategies, the practical things you do on shift to help. You already do this work every day. Rating it makes it visible, so the participant, their family and the NDIS can see the progress you help create.'});
+ A.push({t:'Measuring',html:'<div class="eyebrow">Why measuring works</div><h2>What gets measured gets better</h2><p>One rating tells us little. Ratings over weeks tell a story:</p><div class="loop"><div><b>1. Support</b><span class="sm mute">You use the strategies on shift</span></div><div><b>2. Rate</b><span class="sm mute">A few taps after the shift</span></div><div><b>4. Adjust</b><span class="sm mute">The coordinator changes what isn’t working</span></div><div><b>3. See</b><span class="sm mute">Trends show what’s helping</span></div></div><p class="sm">If a strategy stays at 1 or 2 stars for weeks, we change it rather than keep doing something that doesn’t help. If it climbs to 4 or 5, we know it works and share it with every carer. At NDIS plan reviews, this record shows the progress the participant has made.</p>',
+   say:'What gets measured gets better. One rating tells us little, but ratings over weeks tell a story. You support, you rate, the trends show what is helping, and the coordinator adjusts what is not working. At NDIS plan reviews, this record shows the progress the participant has made.'});
+ A.push({t:'For you',html:'<div class="eyebrow">What’s in it for you</div><h2>Clearer shifts, and your voice heard</h2><div class="pts"><div class="pt"><span class="ic">✓</span><div><b class="hd">Focus</b>You know what matters most for this participant before you arrive, so your time counts.</div></div><div class="pt"><span class="ic">✓</span><div><b class="hd">See the difference you make</b>Charts show how the participant is going week by week.</div></div><div class="pt"><span class="ic">✓</span><div><b class="hd">Change what doesn’t work</b>“Suggest a change” goes straight to the coordinator, and you see their reply.</div></div><div class="pt"><span class="ic">✓</span><div><b class="hd">Messages that matter</b>Your coordinator can send updates about the participant to your phone.</div></div></div><p class="sm mute">This is not a test of you. It tracks how the participant is going, not how fast you work.</p>',
+   say:'What is in it for you? Focus, because you know what matters most before you arrive. You see the difference you make, week by week. You can suggest changes when a strategy does not work, and your coordinator replies. This is not a test of you. It tracks how the participant is going.'});
+ A.push({t:'No double-up',html:'<div class="eyebrow">Important</div><h2>No double handling</h2><p>Goal ratings move to the new app. <b>You won’t rate goals in ShiftCare any more.</b> Everything else stays in ShiftCare, exactly as now.</p><div class="two"><div class="col app"><h3>New goals app</h3><ul><li>Rate the participant’s strategies after each shift</li><li>See their goals, strategies and progress</li><li>Suggest a change to a goal</li><li>Messages from your coordinator</li></ul></div><div class="col sc"><h3>ShiftCare (unchanged)</h3><ul><li>Roster and shifts</li><li>Clock in and clock out</li><li>Progress notes</li><li>Incident reports</li><li>Care plans and documents</li></ul></div></div>',
+   say:'No double handling. Goal ratings move to the new app, and you will not rate goals in ShiftCare any more. Everything else stays in ShiftCare exactly as now: roster, clock in and out, progress notes, incident reports, care plans and documents.'});
+ A.push({t:'How it works',html:'<div class="eyebrow">How it works</div><h2>About two minutes after each shift</h2><div class="pts"><div class="pt"><span class="ic am">1</span><div><b>Write your progress note in ShiftCare</b> as usual.</div></div><div class="pt"><span class="ic am">2</span><div><b>Open the goals app</b> from your home screen. Your shift is waiting, and you’ll get a notification.</div></div><div class="pt"><span class="ic am">3</span><div><b>Swipe through one card per goal</b> and give each strategy <span class="stars">★★★★★</span> from 1 (not achieved) to 5 (fully achieved), or tap “Not today”.</div></div><div class="pt"><span class="ic am">4</span><div><b>Add a suggestion if something should change</b>, then Send.</div></div></div><p class="sm mute">If the goals weren’t worked on, for example the participant was unwell, choose “Goals weren’t worked on” and pick the reason.</p>',
+   say:'How it works. Write your progress note in ShiftCare as usual. Open the goals app; your shift is waiting. Swipe through one card per goal and give each strategy one to five stars, or tap not today. Add a suggestion if something should change, then send. It takes about two minutes.'});
+ A.push({t:'AI helper',html:'<div class="eyebrow">A helper, not a judge</div><h2>Your note, linked to the goals</h2><p>About 15 minutes after you submit your progress note, the app shows a short AI summary of it, in terms of the participant’s goals:</p><div class="pts"><div class="pt"><span class="ic nv">✓</span><div>Which goals your note shows you worked on</div></div><div class="pt"><span class="ic nv">✓</span><div>Ideas to try on your next shift</div></div><div class="pt"><span class="ic nv">✓</span><div>A tip to make your next note show progress, for example how far the participant walked</div></div></div><div class="note am">The summary can miss things. <b>You decide the ratings</b> from what you saw on the shift. It is not a mark of your note.</div>',
+   say:'A helper, not a judge. After you submit your progress note, the app shows a short AI summary in terms of the goals, ideas for your next shift, and a tip for your next note. The summary can miss things. You decide the ratings from what you saw.'});
+ A.push({t:'Privacy',html:'<div class="eyebrow">Privacy</div><h2>Participant information stays safe</h2><p>Goals, ratings and notes are personal information about NDIS participants. We handle them under the Privacy Act and the NDIS Code of Conduct.</p><div class="pts"><div class="pt"><span class="ic cl">!</span><div><b>Your link and codes are for you only.</b> Each time you sign in on a new phone, a code is texted to <i>your</i> mobile. Never share it.</div></div><div class="pt"><span class="ic cl">!</span><div><b>You only see participants you work with.</b> Access follows your ShiftCare roster.</div></div><div class="pt"><span class="ic cl">!</span><div><b>No screenshots or sharing</b> of goals, ratings or summaries outside the app.</div></div><div class="pt"><span class="ic cl">!</span><div><b>Lock your phone</b>, and tell your coordinator straight away if it’s lost or stolen.</div></div></div>',
+   say:'Privacy. Goals, ratings and notes are personal information about NDIS participants. Your link and codes are for you only; never share them. You only see participants you work with. No screenshots or sharing outside the app. Lock your phone, and tell your coordinator straight away if it is lost.'});
+ A.push({t:'Getting started',html:'<div class="eyebrow">Next steps</div><h2>Getting started</h2><div class="pts"><div class="pt"><span class="ic">1</span><div><b>Do the quiz</b> on the next pages. It takes 2 minutes.</div></div><div class="pt"><span class="ic">2</span><div><b>Your coordinator texts you your personal app link</b> once you’ve finished.</div></div><div class="pt"><span class="ic">3</span><div><b>Open it, sign in with the code</b> we text you, and add it to your home screen (Share, then “Add to Home Screen” on iPhone).</div></div><div class="pt"><span class="ic">4</span><div><b>Turn on notifications</b> so you know when a shift is ready to rate.</div></div></div><p class="sm mute">Questions? Call or message your coordinator.</p>',
+   say:'Getting started. Do the quiz on the next pages. Your coordinator will then text you your personal app link. Open it, sign in with the code we text you, add it to your home screen, and turn on notifications. Questions? Call your coordinator.'});
+ QS.forEach(function(x,i){A.push({t:'Question '+(i+1)+' of '+QS.length,quiz:x,html:'<div class="eyebrow">Quiz · question '+(i+1)+' of '+QS.length+'</div><h2>'+h(x.q)+'</h2><div class="q">'+x.o.map(function(o){return '<button class="opt" data-q="'+x.id+'" data-o="'+o[0]+'" aria-pressed="'+(S.answers[x.id]===o[0])+'">'+h(o[1])+'</button>'}).join('')+'</div>',say:x.q+' '+x.o.map(function(o,k){return 'Option '+(k+1)+'. '+o[1]}).join('. ')})});
+ A.push({t:'Finish',html:finishHtml(),say:'Finish. Send your answers to see your result.'});
+ return A}
+function finishHtml(){var n=Object.keys(S.answers).length;
+ if(S.result){var r=S.result;return '<div class="eyebrow">All done</div><h2>Thanks'+(S.first?', '+h(S.first):'')+'</h2><div class="card" style="text-align:center"><div class="big">'+r.score+'/'+r.total+'</div><p class="mute">'+(r.score===r.total?'Perfect score.':r.score>=4?'Well done.':'Have a look at the answers below.')+'</p></div>'+
+   QS.map(function(x,i){var ok=r.correct&&r.correct[x.id];var right=x.o.filter(function(o){return o[0]===({q1:'b',q2:'c',q3:'a',q4:'d',q5:'b',q6:'c'})[x.id]})[0];return '<div class="card"><div class="sm"><b>'+(ok?'✓ ':'✗ ')+'Question '+(i+1)+'.</b> '+h(x.q)+'</div>'+(ok?'':'<div class="sm" style="margin-top:6px"><b>Answer:</b> '+h(right[1])+'</div>')+'<div class="sm mute" style="margin-top:6px">'+h(x.why)+'</div></div>'}).join('')+
+   '<div class="note">Your result has been sent to the office. Your coordinator will text you your personal link to the goals app.</div><button class="btn" id="retry">Try the quiz again</button>'}
+ return '<div class="eyebrow">Finish</div><h2>Send your answers</h2><p>You’ve answered '+n+' of '+QS.length+' questions.'+(n<QS.length?' Swipe back to answer the rest.':'')+'</p>'+(S.known?'':'<p class="sm mute">Recording this for: <b>'+h(S.name||'(add your name on the first page)')+'</b></p>')+'<button class="btn pri" id="send" '+(n<QS.length||S.busy||(!S.known&&!S.name)?'disabled':'')+'>'+(S.busy?'Sending…':'Send my answers')+'</button><p class="sm mute">Your answers, score and the time you took are recorded so we have a record that you completed this introduction.</p><div id="err"></div>'}
+
+var A=[],cur=0;
+function build(keep){A=slides();var d=$('deck');var sl=keep?d.scrollLeft:0;d.innerHTML=A.map(function(x){return '<section class="slide"><div class="inner">'+x.html+'</div></section>'}).join('');d.scrollLeft=sl;dots();upd()}
+function dots(){$('dots').innerHTML=A.map(function(x,i){return '<i class="'+(i===cur?'on':x.quiz?'q':'')+'"></i>'}).join('')}
+function idx(){var d=$('deck');return Math.round(d.scrollLeft/d.clientWidth)}
+function go(i){i=Math.max(0,Math.min(A.length-1,i));$('deck').scrollTo({left:i*$('deck').clientWidth,behavior:'smooth'})}
+function upd(){$('bar').style.width=Math.round((cur+1)/A.length*100)+'%';$('where').textContent=A[cur]?A[cur].t:'';$('prev').disabled=cur===0;$('next').textContent=cur===A.length-1?'Done':(cur===A.length-2?'Finish ›':'Next ›');$('next').disabled=cur===A.length-1;
+  var ds=$('dots').children;for(var k=0;k<ds.length;k++)ds[k].className=k===cur?'on':(A[k].quiz?'q':'')}
+$('deck').addEventListener('scroll',function(){var i=idx();if(i!==cur){cur=i;upd();keepName();if(speaking)speak()}});
+$('prev').onclick=function(){go(cur-1)};$('next').onclick=function(){keepName();if(cur===0&&!S.known&&!S.name){var n=$('nm');if(n)n.focus();flash('Please add your name first');return}go(cur+1)};
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')go(cur-1)});
+function keepName(){var n=$('nm');if(n)S.name=n.value.trim()}
+function flash(m){var b=document.createElement('div');b.textContent=m;b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#163A5F;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9';document.body.appendChild(b);setTimeout(function(){b.remove()},2400)}
+document.addEventListener('input',function(e){if(e.target.id==='nm')S.name=e.target.value.trim()});
+document.addEventListener('click',function(e){var o=e.target.closest('.opt');if(o){S.answers[o.dataset.q]=o.dataset.o;var sib=o.parentNode.querySelectorAll('.opt');for(var k=0;k<sib.length;k++)sib[k].setAttribute('aria-pressed',sib[k]===o);refreshFinish();setTimeout(function(){go(cur+1)},350);return}
+  if(e.target.id==='send')send();if(e.target.id==='retry'){S.answers={};S.result=null;S.t0=Date.now();build(false);cur=0;go(A.length-QS.length-1)}});
+function refreshFinish(){var last=$('deck').lastElementChild;if(last)last.firstElementChild.innerHTML=finishHtml()}
+function send(){keepName();if(S.busy)return;S.busy=true;refreshFinish();
+  api('intro_complete',{name:S.name,answers:S.answers,seconds:Math.round((Date.now()-S.t0)/1000),ua:navigator.userAgent}).then(function(j){S.busy=false;if(j.ok){S.result=j;refreshFinish();$('deck').lastElementChild.scrollTop=0}else{refreshFinish();$('err').innerHTML='<p class="note bad">'+(j.error==='name_needed'?'Please add your name on the first page.':'That didn’t send. Please try again.')+'</p>'}}).catch(function(){S.busy=false;refreshFinish();$('err').innerHTML='<p class="note bad">No connection. Please try again.</p>'})}
+/* read aloud */
+var speaking=false;var synth=window.speechSynthesis;
+function voice(){var vs=synth?synth.getVoices():[];return vs.filter(function(v){return /en-AU/i.test(v.lang)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0]||null}
+function speak(){if(!synth)return;synth.cancel();var t=A[cur]&&A[cur].say;if(!t)return;var u=new SpeechSynthesisUtterance(t);var v=voice();if(v)u.voice=v;u.rate=0.98;synth.speak(u)}
+$('listen').onclick=function(){if(!synth){flash('Read aloud isn’t available on this device');return}speaking=!speaking;this.setAttribute('aria-pressed',speaking);this.textContent=speaking?'Stop reading':'Read aloud';if(speaking)speak();else synth.cancel()};
+window.addEventListener('resize',function(){$('deck').scrollLeft=cur*$('deck').clientWidth});
+build(false);
+if(U)api('intro_hello').then(function(j){if(j&&j.ok&&j.known){S.first=j.first;S.known=true;build(true)}}).catch(function(){});
+})();
+</script>
+</body>
+</html>
