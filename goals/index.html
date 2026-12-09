@@ -196,6 +196,7 @@ var ERR={wrong_code:'That code doesn’t match. Check the latest message and try
 
 function api(action,data){
   var p=Object.assign({action:action},data||{});
+  try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)p.standalone='true'}catch(e){}
   if(S.s&&['hello','send_code','verify'].indexOf(action)<0)p.s=S.s;
   if(S.u)p.u=S.u;
   var body=new URLSearchParams();body.set('p',JSON.stringify(p));
