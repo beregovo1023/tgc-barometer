@@ -129,6 +129,27 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
 .hist{border-top:1px solid var(--line);padding:10px 0}.hist:first-child{border-top:0}
 .sbar{display:inline-block;color:var(--star);letter-spacing:1px}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:12px;padding:2px 2px 4px}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-height:52vh}
+.dots{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.dots button.on{background:var(--amber);width:22px;border-radius:6px}
+.dots button.ok{background:var(--teal)}
+.decknav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ai{background:linear-gradient(180deg,#F3F7FB,#FFFFFF);border:1px solid #D5E2EE;border-radius:12px;padding:12px 14px}
+.ai .tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--focus)}
+.ev{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:6px}
+.ev.done{background:var(--tealbg);color:var(--teal)}.ev.partly{background:var(--ambg);color:var(--amber)}.ev.not_mentioned{background:var(--chip);color:var(--mute)}
+.tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
+.sheetbg{position:fixed;inset:0;background:rgba(15,23,32,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:up .18s ease-out}
+@media(min-width:760px){.sheetbg{align-items:center}.sheet{border-radius:16px;max-height:84vh}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-8px;background:var(--bg);padding:6px 0 8px;z-index:1}
+.x{border:1px solid var(--line);background:var(--card);border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}
+.tapcard{cursor:pointer}
 </style>
 </head>
 <body>
@@ -243,6 +264,39 @@ function signInView(){
   return o+'</div></div>';
 }
 
+/* ---------------- note summaries (AI) ---------------- */
+function summaryOf(sid){return (D().summaries||[]).filter(function(x){return x.shift_id===sid})[0]||null}
+var EVT={done:'Your note shows this',partly:'Partly in your note',not_mentioned:'Not in your note'};
+var EVTC={done:'Note shows this',partly:'Partly in the note',not_mentioned:'Not in the note'};
+function stratEv(sum,gid,sid){if(!sum||!sum.summary)return null;var g=(sum.summary.goals||[]).filter(function(x){return x.goal_id===gid})[0];if(!g)return null;return (g.strategies||[]).filter(function(x){return x.strategy_id===sid})[0]||null}
+function goalEv(sum,gid){if(!sum||!sum.summary)return null;return (sum.summary.goals||[]).filter(function(x){return x.goal_id===gid})[0]||null}
+function summaryBlock(s,forCoord){var sum=summaryOf(s.id);
+  if(!sum||!sum.note_found)return '<div class="ai"><div class="tag">Your note, in terms of goals</div><p class="sm" style="margin:6px 0 0">'+(forCoord?'No progress note found for this shift yet.':'We haven’t found your progress note for this shift yet. Once you submit it in ShiftCare, a summary appears here within about 15 minutes. You can still rate now.')+'</p></div>';
+  if(!sum.summary)return '<div class="ai"><div class="tag">Your note, in terms of goals</div><p class="sm" style="margin:6px 0 0">The summary is being prepared. Check back in a few minutes.</p></div>';
+  var m=sum.summary,gs=goalsOf(s.client_id);
+  var worked=gs.filter(function(g){var e=goalEv(sum,g.id);return e&&e.worked_on});
+  var o='<div class="ai"><div class="tag">'+(forCoord?'AI summary of the progress note':'Your note, in terms of goals')+'</div><p style="margin:6px 0 8px">'+h(m.overview||'')+'</p>'+
+    '<div class="sm"><b>Goals your note shows you worked on:</b> '+(worked.length?worked.map(function(g){return h(g.title.replace(/^I would like (to )?/i,'').replace(/\.$/,''))}).join('; '):'none clearly')+'</div>';
+  if((m.next_shift||[]).length)o+='<div class="sm" style="margin-top:8px"><b>Ideas for next shift</b><ul class="tips">'+m.next_shift.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ul></div>';
+  if(m.note_tip)o+='<div class="sm" style="margin-top:8px"><b>Note tip:</b> '+h(m.note_tip)+'</div>';
+  if(forCoord&&(m.for_coordinator||[]).length)o+='<div class="note bad sm" style="margin-top:8px"><b>For you:</b> '+m.for_coordinator.map(h).join(' · ')+'</div>';
+  return o+'<p class="sm mute" style="margin:8px 0 0">Written by AI from the progress note. It can miss things, so rate from what you saw on the shift.</p></div>'}
+function openSheet(title,body){closeSheet();var d=document.createElement('div');d.className='sheetbg';d.id='sheet';d.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+h(title)+'"><div class="grab"></div><div class="sheethead"><h2 style="margin:0;font-size:20px">'+h(title)+'</h2><button class="x" data-a="closeSheet" aria-label="Close">×</button></div>'+body+'</div>';
+  d.addEventListener('click',function(e){if(e.target===d)closeSheet()});document.body.appendChild(d);document.body.style.overflow='hidden';
+  var sh=d.querySelector('.sheet'),y0=null;sh.addEventListener('touchstart',function(e){y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});sh.addEventListener('touchend',function(e){if(y0!==null&&e.changedTouches[0].clientY-y0>90)closeSheet();y0=null},{passive:true})}
+function closeSheet(){var d=$('sheet');if(d)d.remove();document.body.style.overflow=''}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+function planBody(cid){var c=client(cid),gs=goalsOf(cid);var o='<p class="sm mute">Set by '+h(c.coordinator||'the coordinator')+'</p>';
+  if(!gs.length)return o+'<div class="note am">No goals set up yet.</div>';
+  gs.forEach(function(g,gi){var ss=stratsOf(g.id);o+='<div class="card" style="margin-bottom:10px"><div class="eyebrow">Goal '+(gi+1)+' of '+gs.length+'</div><h3 style="font-family:var(--f-display);font-size:18px;margin:2px 0 4px">'+h(g.title)+'</h3>'+(g.description?'<p class="sm mute">'+h(g.description)+'</p>':'')+ss.map(function(st,si){return '<div class="srow2"><span class="snum">'+(si+1)+'</span><div class="t"><div style="font-weight:600">'+h(st.text)+'</div>'+(st.guidance?'<div class="sm mute">'+h(st.guidance)+'</div>':'')+'</div></div>'}).join('')+'</div>'});
+  return o}
+function shiftBody(s,forCoord){var rs=ratingsOf(s.id),o=summaryBlock(s,forCoord);
+  if(s.status==='not_worked')o+='<p class="note" style="margin-top:10px">Goals not worked on: '+h(s.skip_reason||'')+'</p>';
+  else if(rs.length)o+='<div class="card" style="margin-top:10px">'+goalsOf(s.client_id).map(function(g){var gr=rs.filter(function(r){return r.goal_id===g.id});if(!gr.length)return '';return '<div class="sm" style="font-weight:700;margin-top:8px">'+h(g.title)+'</div>'+gr.map(function(r){var st=D().strategies.filter(function(x){return x.id===r.strategy_id})[0];return '<div class="spread sm"><span>'+h(st?st.text:'(removed strategy)')+'</span><span>'+(r.stars?'<span class="sbar">'+'★★★★★'.slice(0,r.stars)+'</span> '+r.stars:'<span class="mute">Not today</span>')+'</span></div>'}).join('')}).join('')+'</div>';
+  else o+='<p class="sm mute" style="margin-top:10px">Not rated yet.</p>';
+  if(s.note)o+='<p class="sm" style="margin-top:8px"><b>Carer note:</b> '+h(s.note)+'</p>';
+  return o}
+
 /* ---------------- carer ---------------- */
 function msgCards(list){if(!list.length)return '';return '<div class="stack" style="margin-bottom:14px">'+list.map(function(m){var c=m.client_id?client(m.client_id):null;
   return '<div class="msg'+(m.read?' read':'')+'"><div class="spread"><b>'+(m.read?'':'New: ')+'Message from '+h(first(m.from))+(c?' about '+h(first(c.name)):'')+'</b><span class="sm mute">'+h(dDay(m.at))+'</span></div><p style="margin:6px 0">'+h(m.text)+'</p><div class="spread"><span class="sm mute">Shows until '+h(dDay(m.expires_at))+'</span>'+(m.read?'<span class="sm" style="color:var(--teal)">Read</span>':'<button class="btn sml" data-a="msgRead" data-id="'+h(m.id)+'">Got it</button>')+'</div></div>'}).join('')+'</div>'}
@@ -252,7 +306,7 @@ function carerHome(){
   var todo=recent.filter(function(s){return s.status==='open'}).sort(function(a,b){return t(b.start)-t(a.start)});
   var due=todo.filter(function(s){var k=shiftState(s).k;return k==='due'||k==='overdue'});
   var opt=todo.filter(function(s){var k=shiftState(s).k;return k==='optional'});
-  var card=function(s){var c=client(s.client_id),st=shiftState(s);return '<button class="opt '+(st.k==='overdue'?'over':st.k==='due'?'due':'')+'" data-a="open" data-id="'+h(s.id)+'"><b>'+h(c.name)+'</b><span>'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</span><span><span class="chip '+st.c+'">'+h(st.t)+'</span></span></button>'};
+  var card=function(s){var c=client(s.client_id),st=shiftState(s);var sm=summaryOf(s.id);return '<button class="opt '+(st.k==='overdue'?'over':st.k==='due'?'due':'')+'" data-a="open" data-id="'+h(s.id)+'"><b>'+h(c.name)+'</b><span>'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</span><span><span class="chip '+st.c+'">'+h(st.t)+'</span>'+(sm&&sm.summary?' <span class="chip" style="background:#E6EEF7;color:var(--focus)">Note summary ready</span>':'')+'</span></button>'};
   var o=msgCards(D().messages);
   o+='<div class="panel"><div class="pbody"><div><div class="eyebrow">Rate your shift</div><h2 style="margin:2px 0 4px">'+(due.length?'Shifts to rate':'You’re up to date')+'</h2><p class="mute sm">After your shift, tap it and give each strategy a star rating. It takes about two minutes.</p></div>'+
     (due.length?'<div class="opts">'+due.map(card).join('')+'</div>':'<div class="note">Nothing waiting. Your next shift will appear here once it starts.</div>')+
@@ -273,32 +327,47 @@ function planView(){var c=client(ui.clientId),gs=goalsOf(ui.clientId);
   return o+'</div></div>'}
 
 function historyView(){var me=D().me;var mine=D().shifts.filter(function(s){return s.staff_id===me.staff_id&&s.status!=='open'}).sort(function(a,b){return t(b.start)-t(a.start)}).slice(0,30);
-  var o='<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody"><div><div class="eyebrow">History</div><h2 style="margin:2px 0">Your recent ratings</h2><p class="mute sm">Tap a shift to see what you gave each strategy.</p></div>';
+  var o='<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody"><div><div class="eyebrow">History</div><h2 style="margin:2px 0">Your recent ratings</h2><p class="mute sm">Tap a shift to see what you gave each strategy and the summary of your note.</p></div>';
   if(!mine.length)o+='<div class="empty">No rated shifts yet.</div>';
   else o+='<div>'+mine.map(function(s){var rs=ratingsOf(s.id),av=avgStars(rs),c=client(s.client_id);
-    return '<details class="hist"><summary><div class="spread"><b>'+h(c.name)+' · '+h(dDay(s.start))+'</b>'+(s.status==='rated'?'<span class="chip ok">Average '+(av?av.toFixed(1):'–')+'</span>':'<span class="chip">Not worked on: '+h(s.skip_reason||'')+'</span>')+'</div></summary>'+
-    (s.status==='rated'?'<div style="margin-top:8px">'+goalsOf(s.client_id).map(function(g){var gr=rs.filter(function(r){return r.goal_id===g.id});if(!gr.length)return '';return '<div class="sm" style="font-weight:700;margin-top:6px">'+h(g.title)+'</div>'+gr.map(function(r){var st=D().strategies.filter(function(x){return x.id===r.strategy_id})[0];return '<div class="spread sm"><span>'+h(st?st.text:'(strategy since removed)')+'</span><span>'+(r.stars?'<span class="sbar">'+'★★★★★'.slice(0,r.stars)+'</span> '+r.stars:'<span class="mute">Not today</span>')+'</span></div>'}).join('')}).join('')+'</div>':'')+(s.note?'<p class="sm" style="margin-top:6px"><b>Your note:</b> '+h(s.note)+'</p>':'')+'</details>'}).join('')+'</div>';
+    return '<div class="hist tapcard" data-a="shiftSheet" data-id="'+h(s.id)+'"><div class="spread"><b>'+h(c.name)+' · '+h(dDay(s.start))+'</b>'+(s.status==='rated'?'<span class="chip ok">Average '+(av?av.toFixed(1):'–')+'</span>':'<span class="chip">Not worked on: '+h(s.skip_reason||'')+'</span>')+'</div><div class="sm mute">Tap to see your ratings and the note summary</div></div>'}).join('')+'</div>';
   return o+'</div></div>'}
 
 function rateView(){var s=shift(ui.shiftId);if(!s)return '<div class="card">That shift isn’t available. <button class="btn link" data-a="home">Back</button></div>';
-  var c=client(s.client_id),gs=goalsOf(s.client_id);
+  var c=client(s.client_id),gs=goalsOf(s.client_id).filter(function(g){return stratsOf(g.id).length});
   if(!draft||draft.id!==s.id){draft={id:s.id,stars:{},na:{},skip:false,skipR:'',note:'',fb:'',fbGoal:'',err:''};ratingsOf(s.id).forEach(function(r){if(r.stars)draft.stars[r.strategy_id]=r.stars;else if(r.na)draft.na[r.strategy_id]=true;});if(s.status==='not_worked'){draft.skip=true;draft.skipR=s.skip_reason||''}draft.note=s.note||''}
   var all=[];gs.forEach(function(g){all=all.concat(stratsOf(g.id))});
   var done=all.filter(function(x){return draft.stars[x.id]||draft.na[x.id]}).length;
   var head='<div class="mini"><b>'+h(c.name)+'</b><span>'+h(dDay(s.start))+' · '+h(dTime(s.start))+'–'+h(dTime(s.end))+(s.status!=='open'?' · already sent, you can update it':'')+'</span></div>';
-  var msgs=D().messages.filter(function(m){return m.client_id===s.client_id&&!m.read});
-  if(!gs.length||!all.length)return '<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody">'+head+'<div class="note am"><b>'+h(first(c.name))+' doesn’t have goals and strategies set up yet.</b> '+h(first(c.coordinator||'The coordinator'))+' is working on them. Nothing to rate for now.</div></div></div>';
-  var o='<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody">'+head+msgCards(msgs);
-  if(draft.skip){o+='<div><h2 style="margin:0 0 6px">Why weren’t the goals worked on?</h2><div class="opts one">'+SKIPR.map(function(r){return '<button class="opt" data-a="skipR" data-id="'+h(r)+'" aria-pressed="'+(draft.skipR===r)+'"><b>'+h(r)+'</b></button>'}).join('')+'</div><button class="btn link" data-a="mode" data-id="rate" style="margin-top:6px">Rate the goals instead</button></div>'}
-  else{o+='<div class="spread"><button class="btn link" data-a="plan" data-id="'+h(s.client_id)+'">See all goals and strategies</button><button class="btn link" data-a="mode" data-id="skip">Goals weren’t worked on this shift</button></div><div class="legend"><span><b>1★</b> not achieved</span><span><b>3★</b> partly</span><span><b>5★</b> fully achieved</span></div>';
-    gs.forEach(function(g,gi){var ss=stratsOf(g.id);if(!ss.length)return;o+='<div><div class="goalh"><div class="eyebrow">Goal '+(gi+1)+' of '+gs.length+'</div><b>'+h(g.title)+'</b></div>';
-      ss.forEach(function(st){var v=draft.stars[st.id]||0,na=!!draft.na[st.id];o+='<div class="strat'+(v||na?' isdone':'')+'" data-strat="'+h(st.id)+'"><div class="stext">'+h(st.text)+(st.guidance?'<div class="sguide">'+h(st.guidance)+'</div>':'')+'</div><div class="stars" role="group" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button class="star'+(v>=n?' on':'')+'" data-a="star" data-s="'+h(st.id)+'" data-n="'+n+'" aria-label="'+n+' – '+SCALE[n]+'">★<small>'+n+'</small></button>'}).join('')+'</div><div class="srow"><span class="picked">'+(v?v+'★ '+SCALE[v]:na?'<span class="mute">Not worked on today</span>':'')+'</span><button class="na'+(na?' on':'')+'" data-a="na" data-s="'+h(st.id)+'">Not today</button></div></div>'});
-      o+='</div>'});}
-  o+='<div style="border-top:1px solid var(--line);padding-top:14px"><label class="f" for="fbText" style="margin-top:0">Anything about the goals or strategies '+h(first(c.coordinator||'the coordinator'))+' should know? <span class="mute">(optional)</span></label><textarea id="fbText" placeholder="e.g. This strategy no longer fits because…">'+h(draft.fb)+'</textarea><select id="fbGoal" style="margin-top:8px"><option value="">Which goal? (optional)</option>'+gs.map(function(g){return '<option value="'+h(g.id)+'"'+(draft.fbGoal===g.id?' selected':'')+'>'+h(g.title)+'</option>'}).join('')+'</select><label class="f" for="noteIn">Note on this shift <span class="mute">(optional)</span></label><input id="noteIn" type="text" value="'+h(draft.note)+'" placeholder="One line is plenty"></div>';
-  o+='</div>';
+  if(!all.length)return '<button class="btn link" data-a="home">← Back</button><div class="panel"><div class="pbody">'+head+'<div class="note am"><b>'+h(first(c.name))+' doesn’t have goals and strategies set up yet.</b> '+h(first(c.coordinator||'The coordinator'))+' is working on them. Nothing to rate for now.</div></div></div>';
+  var sum=summaryOf(s.id);var msgs=D().messages.filter(function(m){return m.client_id===s.client_id&&!m.read});
+  var slides=[];
+  // 1. note summary
+  slides.push({k:'sum',ok:true,html:'<div class="eyebrow">Start here</div>'+msgCards(msgs)+summaryBlock(s,false)+
+    (draft.skip?'<div><h3 style="margin:6px 0">Why weren’t the goals worked on?</h3><div class="opts one">'+SKIPR.map(function(r){return '<button class="opt" data-a="skipR" data-id="'+h(r)+'" aria-pressed="'+(draft.skipR===r)+'"><b>'+h(r)+'</b></button>'}).join('')+'</div><button class="btn link" data-a="mode" data-id="rate">Rate the goals instead</button></div>'
+     :'<div class="spread"><button class="btn link" data-a="plan" data-id="'+h(s.client_id)+'">All goals and strategies</button><button class="btn link" data-a="mode" data-id="skip">Goals weren’t worked on</button></div>')});
+  // 2. one slide per goal
+  if(!draft.skip)gs.forEach(function(g,gi){var ss=stratsOf(g.id),ge=goalEv(sum,g.id);var gdone=ss.every(function(x){return draft.stars[x.id]||draft.na[x.id]});
+    var o='<div class="spread"><div class="eyebrow">Goal '+(gi+1)+' of '+gs.length+'</div><button class="btn link sm" data-a="goalInfo" data-id="'+h(g.id)+'" style="padding:0">About this goal</button></div><div class="goalh" style="padding:0"><b>'+h(g.title)+'</b></div>';
+    if(ge&&ge.what_note_shows)o+='<div class="ai sm"><span class="tag">From your note</span><div style="margin-top:4px">'+h(ge.what_note_shows)+'</div></div>';
+    o+='<div class="legend"><span><b>1★</b> not achieved</span><span><b>3★</b> partly</span><span><b>5★</b> fully</span></div>';
+    ss.forEach(function(st){var v=draft.stars[st.id]||0,na=!!draft.na[st.id],ev=stratEv(sum,g.id,st.id);
+      o+='<div class="strat'+(v||na?' isdone':'')+'" data-strat="'+h(st.id)+'" style="margin-top:0"><div class="stext">'+h(st.text)+(st.guidance?'<div class="sguide">'+h(st.guidance)+'</div>':'')+(ev?'<div><span class="ev '+h(ev.status)+'">'+h(EVT[ev.status]||'')+'</span>'+(ev.evidence?' <span class="sm mute">“'+h(ev.evidence)+'”</span>':'')+'</div>':'')+'</div><div class="stars" role="group" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button class="star'+(v>=n?' on':'')+'" data-a="star" data-s="'+h(st.id)+'" data-n="'+n+'" aria-label="'+n+' – '+SCALE[n]+'">★<small>'+n+'</small></button>'}).join('')+'</div><div class="srow"><span class="picked">'+(v?v+'★ '+SCALE[v]:na?'<span class="mute">Not worked on today</span>':'')+'</span><button class="na'+(na?' on':'')+'" data-a="na" data-s="'+h(st.id)+'">Not today</button></div></div>'});
+    slides.push({k:'g',ok:gdone,html:o})});
+  // 3. finish
   var ready=draft.skip?!!draft.skipR:(done===all.length&&all.some(function(x){return draft.stars[x.id]}));
-  o+='<div class="pnav"><div class="sm"><b>'+(draft.skip?(draft.skipR?'Ready to send':'Pick a reason'):done+' of '+all.length+' rated')+'</b></div>'+(draft.err?'<span class="err">'+h(draft.err)+'</span>':'')+'<button class="btn pri" data-a="submit" '+(ready&&!ui.busy?'':'aria-disabled="true"')+'>'+(ui.busy?'Sending…':'Send')+'</button></div></div>';
+  slides.push({k:'end',ok:ready,html:'<div class="eyebrow">Finish</div><h3 style="margin:0">'+(draft.skip?(draft.skipR?'Ready to send':'Pick a reason on the first page'):done+' of '+all.length+' strategies rated')+'</h3>'+
+    '<label class="f" for="fbText" style="margin-top:0">Anything about the goals or strategies '+h(first(c.coordinator||'the coordinator'))+' should know? <span class="mute">(optional)</span></label><textarea id="fbText" placeholder="e.g. This strategy no longer fits because…">'+h(draft.fb)+'</textarea><select id="fbGoal"><option value="">Which goal? (optional)</option>'+goalsOf(s.client_id).map(function(g){return '<option value="'+h(g.id)+'"'+(draft.fbGoal===g.id?' selected':'')+'>'+h(g.title)+'</option>'}).join('')+'</select><label class="f" for="noteIn">Note on this shift <span class="mute">(optional)</span></label><input id="noteIn" type="text" value="'+h(draft.note)+'" placeholder="One line is plenty">'+
+    (draft.err?'<p class="note bad">'+h(draft.err)+'</p>':'')+'<button class="btn pri" data-a="submit" '+(ready&&!ui.busy?'':'aria-disabled="true"')+' style="width:100%">'+(ui.busy?'Sending…':'Send')+'</button>'});
+  ui.nSlides=slides.length;
+  var o='<button class="btn link" data-a="home">← Back</button>'+head+'<div class="deck" id="deck" style="margin-top:12px">'+slides.map(function(x){return '<section class="slide">'+x.html+'</section>'}).join('')+'</div>';
+  o+='<div class="decknav" style="margin-top:10px"><button class="btn sml" data-a="slidePrev" aria-label="Previous">‹ Back</button><div class="dots">'+slides.map(function(x,i){return '<button data-a="slideTo" data-id="'+i+'" class="'+(i===(ui.slide||0)?'on':(x.ok&&x.k!=='sum'?'ok':''))+'" aria-label="Page '+(i+1)+'"></button>'}).join('')+'</div><button class="btn sml pri" data-a="slideNext">Next ›</button></div><p class="sm mute" style="text-align:center;margin-top:6px">Swipe left and right, or use Next</p>';
   return o}
+function curSlide(){var d=$('deck');if(!d)return 0;return Math.round(d.scrollLeft/(d.clientWidth+12))}
+function deckTop(){var d=$('deck');if(!d)return;var top=d.getBoundingClientRect().top+window.scrollY-12;if(window.scrollY>top+4)window.scrollTo({top:top,behavior:'smooth'})}
+function slideTo(i){var d=$('deck');if(!d)return;i=Math.max(0,Math.min((ui.nSlides||1)-1,i));ui.slide=i;d.scrollTo({left:i*(d.clientWidth+12),behavior:'smooth'});dotsSync(i);deckTop()}
+function dotsSync(i){var ds=document.querySelectorAll('.dots button');for(var k=0;k<ds.length;k++){ds[k].classList.toggle('on',k===i)}}
+document.addEventListener('scroll',function(e){if(e.target&&e.target.id==='deck'){var i=curSlide();if(i!==ui.slide){ui.slide=i;dotsSync(i);keepDraft();deckTop()}}},true);
 
 /* ---------------- coordinator ---------------- */
 function coordDash(){var cl=D().clients;var comp=compliance(null,30);var open=D().feedback.filter(function(f){return f.status==='open'||f.status==='acknowledged'});
@@ -315,13 +384,16 @@ function coordDash(){var cl=D().clients;var comp=compliance(null,30);var open=D(
   var closed=D().feedback.filter(function(f){return f.status==='resolved'||f.status==='closed'}).slice(0,5);
   if(closed.length)o+='<details style="margin-top:8px"><summary class="btn link">Recently closed ('+closed.length+')</summary><div class="card" style="margin-top:8px">'+closed.map(fbItem).join('')+'</div></details>';
   o+='<h2>Shifts not rated</h2><div class="card">'+(over.length?'<div class="scroll"><table class="stk"><thead><tr><th>Participant</th><th>Shift</th><th>Carer</th><th class="n">Since shift end</th></tr></thead><tbody>'+over.map(function(s){return '<tr><td data-l="Participant">'+h(client(s.client_id).name)+'</td><td data-l="Shift">'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</td><td data-l="Carer">'+h(s.carer||'Unassigned')+'</td><td class="n" data-l="Since shift end">'+Math.round((now()-t(s.end))/36e5)+'h</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nothing overdue.</div>')+'</div>';
+  var flags=[];(D().summaries||[]).forEach(function(x){var sh=shift(x.shift_id);if(!sh||!x.summary||!(x.summary.for_coordinator||[]).length)return;if(now()-t(sh.end)>7*DAYMS)return;flags.push({s:sh,f:x.summary.for_coordinator})});
+  flags.sort(function(a,b){return t(b.s.end)-t(a.s.end)});
+  o+='<h2>Flagged in progress notes (7 days)</h2><div class="card">'+(flags.length?flags.map(function(x){return '<div class="fb tapcard" data-a="shiftSheet" data-id="'+h(x.s.id)+'"><div class="spread"><b>'+h(client(x.s.client_id).name)+' · '+h(dDay(x.s.start))+'</b><span class="sm mute">'+h(x.s.carer||'')+'</span></div><div class="sm" style="margin-top:4px">'+x.f.map(h).join(' · ')+'</div></div>'}).join(''):'<div class="empty">Nothing flagged. AI reads each progress note and lists anything you should know, like missed medication.</div>')+'<p class="sm mute" style="margin-top:8px">Written by AI from the progress notes; check the note in ShiftCare before acting.</p></div>';
   o+=latestRatings();
   return o}
 function latestRatings(cid){var sh=D().shifts.filter(function(s){return s.status!=='open'&&(!cid||s.client_id===cid)}).sort(function(a,b){return t(b.rated_at||b.start)-t(a.rated_at||a.start)}).slice(0,cid?30:8);
   if(!sh.length)return '<h2>Latest ratings</h2><div class="card"><div class="empty">No ratings yet.</div></div>';
   return '<h2>Latest ratings</h2><div class="card">'+sh.map(function(s){var c=client(s.client_id),rs=ratingsOf(s.id),av=avgStars(rs),low=rs.filter(function(r){return r.stars&&r.stars<=2}).length,na=rs.filter(function(r){return r.na}).length;
     return '<details class="hist"><summary><div class="spread"><b>'+h(c.name)+' · '+h(dDay(s.start))+', '+h(dTime(s.start))+'</b><span class="sm mute">'+h(s.carer||'')+'</span></div><div class="row" style="margin-top:6px">'+(s.status==='not_worked'?'<span class="chip">Not worked on: '+h(s.skip_reason||'')+'</span>':'<span class="chip ok">Average '+(av?av.toFixed(1):'–')+' / 5</span>'+(na?'<span class="chip">'+na+' not today</span>':'')+(low?'<span class="chip bad">'+low+' rated 2 or lower</span>':''))+'</div></summary>'+
-    goalsOf(s.client_id).map(function(g){var gr=rs.filter(function(r){return r.goal_id===g.id});if(!gr.length)return '';return '<div class="sm" style="font-weight:700;margin-top:8px">'+h(g.title)+'</div>'+gr.map(function(r){var st=D().strategies.filter(function(x){return x.id===r.strategy_id})[0];return '<div class="spread sm"><span>'+h(st?st.text:'(removed strategy)')+'</span><span>'+(r.stars?r.stars+'★':'<span class="mute">Not today</span>')+'</span></div>'}).join('')}).join('')+(s.note?'<div class="note am" style="margin-top:8px"><b>Carer note:</b> '+h(s.note)+'</div>':'')+'</details>'}).join('')+'</div>'}
+    goalsOf(s.client_id).map(function(g){var gr=rs.filter(function(r){return r.goal_id===g.id});if(!gr.length)return '';return '<div class="sm" style="font-weight:700;margin-top:8px">'+h(g.title)+'</div>'+gr.map(function(r){var st=D().strategies.filter(function(x){return x.id===r.strategy_id})[0];return '<div class="spread sm"><span>'+h(st?st.text:'(removed strategy)')+'</span><span>'+(r.stars?r.stars+'★':'<span class="mute">Not today</span>')+'</span></div>'}).join('')}).join('')+(s.note?'<div class="note am" style="margin-top:8px"><b>Carer note:</b> '+h(s.note)+'</div>':'')+'<div style="margin-top:8px">'+summaryBlock(s,true)+'</div></details>'}).join('')+'</div>'}
 function fbItem(f){var c=client(f.client_id),g=D().goals.filter(function(x){return x.id===f.goal_id})[0],st=FBST[f.status]||['',''],R=ui.respond&&ui.respond.id===f.id?ui.respond:null;
   var o='<div class="fb"><div class="spread"><b>'+h(c.name)+'</b><span class="sm mute">'+h(f.from)+', '+h(dDay(f.at))+'</span></div>'+(g?'<div class="sm mute">Goal: '+h(g.title)+'</div>':'')+'<p style="margin:6px 0">'+h(f.text)+'</p><div class="row"><span class="chip '+st[1]+'">'+h(st[0])+'</span>'+(f.handled_by&&f.status!=='open'?'<span class="sm mute">by '+h(first(f.handled_by))+', '+h(dDay(f.handled_at))+'</span>':'')+'</div>'+(f.response?'<div class="note" style="margin-top:8px"><b>Reply to carer:</b> '+h(f.response)+'</div>':'');
   if(R)o+='<label class="f" for="respIn">'+(R.status==='closed'?'Why no change is needed (the carer sees this)':R.status==='resolved'?'What changed (the carer sees this)':'Reply to the carer (optional)')+'</label><textarea id="respIn">'+h(f.response||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="fbSave" data-id="'+h(f.id)+'">'+(R.status==='closed'?'Close without change':R.status==='resolved'?'Mark resolved':'Save')+'</button><button class="btn" data-a="fbRespCancel">Cancel</button></div>';
@@ -358,7 +430,7 @@ function goalsEditor(c){var gs=goalsOf(c.id),E=ui.editing||{};var o=reasonBox();
   return o}
 function carerTable(cid){var by={};shiftsOf(cid).forEach(function(s){var st=shiftState(s).k;if(st==='upcoming')return;var r=(by[s.carer||'Unassigned']=by[s.carer||'Unassigned']||{n:0,due:0,rated:0,expl:0,over:0,lag:[],avg:[]});r.n++;if(st==='rated'){r.rated++;var av=avgStars(ratingsOf(s.id));if(av)r.avg.push(av);if(s.rated_at)r.lag.push((t(s.rated_at)-t(s.end))/36e5)}if(st==='explained')r.expl++;if(st==='overdue')r.over++;});
   var rows=Object.keys(by);return '<h2>By carer</h2><div class="card scroll">'+(rows.length?'<table class="stk"><thead><tr><th>Carer</th><th class="n">Shifts</th><th class="n">Rated</th><th class="n">Explained</th><th class="n">Not rated</th><th class="n">Avg hours to rate</th><th class="n">Avg stars</th></tr></thead><tbody>'+rows.map(function(k){var r=by[k];return '<tr><td data-l="Carer">'+h(k)+'</td><td class="n" data-l="Shifts">'+r.n+'</td><td class="n" data-l="Rated">'+r.rated+'</td><td class="n" data-l="Explained">'+r.expl+'</td><td class="n" data-l="Not rated">'+(r.over?'<b style="color:var(--claret)">'+r.over+'</b>':0)+'</td><td class="n" data-l="Avg hours to rate">'+(r.lag.length?(r.lag.reduce(function(a,b){return a+b},0)/r.lag.length).toFixed(1):'–')+'</td><td class="n" data-l="Avg stars">'+(r.avg.length?(r.avg.reduce(function(a,b){return a+b},0)/r.avg.length).toFixed(1):'–')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No shifts yet.</div>')+'</div>'}
-function shiftTable(cid){var sh=shiftsOf(cid).slice().sort(function(a,b){return t(b.start)-t(a.start)});return '<div class="card scroll">'+(sh.length?'<table class="stk"><thead><tr><th>Shift</th><th>Carer</th><th>Status</th><th class="n">Rated after shift end</th></tr></thead><tbody>'+sh.map(function(s){var st=shiftState(s);return '<tr><td data-l="Shift">'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</td><td data-l="Carer">'+h(s.carer||'Unassigned')+'</td><td data-l="Status"><span class="chip '+st.c+'">'+h(st.t)+'</span></td><td class="n" data-l="Rated after shift end">'+(s.rated_at?Math.max(0,(t(s.rated_at)-t(s.end))/36e5).toFixed(1)+'h':'–')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No shifts in ShiftCare for the last 14 days.</div>')+'<p class="sm mute" style="margin-top:8px">Shifts come from ShiftCare every 30 minutes. Shifts before the app started ('+h(dDate(client(cid).tracking_from))+') are optional.</p></div>'}
+function shiftTable(cid){var sh=shiftsOf(cid).slice().sort(function(a,b){return t(b.start)-t(a.start)});return '<div class="card scroll">'+(sh.length?'<table class="stk"><thead><tr><th>Shift</th><th>Carer</th><th>Status</th><th class="n">Rated after shift end</th></tr></thead><tbody>'+sh.map(function(s){var st=shiftState(s);return '<tr class="tapcard" data-a="shiftSheet" data-id="'+h(s.id)+'"><td data-l="Shift">'+h(dDay(s.start))+', '+h(dTime(s.start))+'–'+h(dTime(s.end))+'</td><td data-l="Carer">'+h(s.carer||'Unassigned')+'</td><td data-l="Status"><span class="chip '+st.c+'">'+h(st.t)+'</span></td><td class="n" data-l="Rated after shift end">'+(s.rated_at?Math.max(0,(t(s.rated_at)-t(s.end))/36e5).toFixed(1)+'h':'–')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No shifts in ShiftCare for the last 14 days.</div>')+'<p class="sm mute" style="margin-top:8px">Shifts come from ShiftCare every 30 minutes. Shifts before the app started ('+h(dDate(client(cid).tracking_from))+') are optional.</p></div>'}
 function msgPanel(c){var carers=D().carers.filter(function(u){return shiftsOf(c.id).some(function(s){return s.staff_id===u.staff_id})});
   var ms=D().messages.filter(function(m){return m.client_id===c.id});
   var o='<div class="card"><b>Send a message to carers</b><p class="sm mute" style="margin:2px 0 8px">It shows at the top of their screen until it expires. Use it for reminders, changes in the client’s situation or praise.</p><label class="f" for="msgTo" style="margin-top:0">To</label><select id="msgTo"><option value="">All carers working with '+h(first(c.name))+'</option>'+carers.map(function(u){return '<option value="'+h(u.id)+'">'+h(u.name)+'</option>'}).join('')+'</select><label class="f" for="msgText">Message</label><textarea id="msgText" placeholder="e.g. Brent has a new walking frame, please encourage him to use it on outings"></textarea><label class="f" for="msgDays">Show for</label><select id="msgDays" style="width:auto">'+[1,3,7,14,30].map(function(d){return '<option value="'+d+'"'+(d===7?' selected':'')+'>'+d+' day'+(d>1?'s':'')+'</option>'}).join('')+'</select><div class="row" style="margin-top:10px"><button class="btn pri" data-a="msgSend" data-id="'+h(c.id)+'">Send</button></div></div>';
@@ -391,8 +463,10 @@ function render(){
   if(D().preview)html='<div class="note am" style="margin-bottom:14px"><b>Preview:</b> you are seeing '+h(me.name)+'’s screen with the staff test code. Nothing you do here is saved.</div>'+html;
   if((ui.view==='home'||!ui.view)&&!D().preview)html=notifCard()+html;
   $('hTitle').textContent=tt;$('hLede').textContent=ll;app.innerHTML=html;
+  var dk=$('deck');if(dk&&ui.slide){dk.style.scrollBehavior='auto';dk.scrollLeft=ui.slide*(dk.clientWidth+12);dk.style.scrollBehavior=''}
 }
 function go(v,extra){Object.assign(ui,{view:v},extra||{});window.scrollTo(0,0);render()}
+function autoNext(){var d=$('deck');if(!d)return;var sl=d.children[ui.slide||0];if(!sl)return;var pend=[].slice.call(sl.querySelectorAll('[data-strat]')).filter(function(e){return !e.classList.contains('isdone')});if(sl.querySelectorAll('[data-strat]').length&&!pend.length)setTimeout(function(){slideTo((ui.slide||0)+1)},450);else if(pend.length){var r=pend[0].getBoundingClientRect();if(r.top>window.innerHeight*0.7)pend[0].scrollIntoView({block:'center',behavior:'smooth'})}}
 function nextUnrated(){var el=[].slice.call(document.querySelectorAll('[data-strat]')).filter(function(e){return !e.classList.contains('isdone')})[0];if(el){var r=el.getBoundingClientRect();if(r.top>window.innerHeight*0.6||r.top<0)el.scrollIntoView({block:'center',behavior:'smooth'})}}
 function val(id){var e=$(id);return e?e.value:''}
 function keepDraft(){if(!draft)return;var f=$('fbText');if(f)draft.fb=f.value;var g=$('fbGoal');if(g)draft.fbGoal=g.value;var n=$('noteIn');if(n)draft.note=n.value}
@@ -417,14 +491,20 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   case 'notifTest':testPush();break;
   case 'hideInstall':store.set('tgc_goals_hide_install','1');render();break;
   case 'home':draft=null;go('home',{editing:null,confirm:null,fbFor:null});break;
-  case 'open':draft=null;go('rate',{shiftId:id});break;
-  case 'plan':keepDraft();go('plan',{clientId:id,back:ui.view==='rate'?'backRate':'home'});break;
+  case 'open':draft=null;go('rate',{shiftId:id,slide:0});break;
+  case 'plan':keepDraft();openSheet(client(id).name+': goals and strategies',planBody(id));break;
+  case 'closeSheet':closeSheet();break;
+  case 'shiftSheet':var ss2=shift(id);if(ss2)openSheet(client(ss2.client_id).name+', '+dDay(ss2.start),shiftBody(ss2,isCoord()));break;
+  case 'goalInfo':var gg=D().goals.filter(function(x){return x.id===id})[0];if(gg)openSheet('Goal',('<h3 style="font-family:var(--f-display);font-size:19px">'+h(gg.title)+'</h3>')+(gg.description?'<p>'+h(gg.description)+'</p>':'<p class="mute">No description.</p>'));break;
+  case 'slideTo':slideTo(+id);break;
+  case 'slideNext':slideTo(curSlide()+1);break;
+  case 'slidePrev':slideTo(curSlide()-1);break;
   case 'backRate':go('rate');break;
   case 'history':go('history');break;
-  case 'mode':keepDraft();draft.skip=id==='skip';draft.err='';render();break;
+  case 'mode':keepDraft();draft.skip=id==='skip';draft.err='';ui.slide=0;render();break;
   case 'skipR':keepDraft();draft.skipR=id;draft.err='';render();break;
-  case 'star':keepDraft();draft.stars[b.dataset.s]=+b.dataset.n;delete draft.na[b.dataset.s];draft.err='';render();nextUnrated();break;
-  case 'na':keepDraft();draft.na[b.dataset.s]=!draft.na[b.dataset.s];if(draft.na[b.dataset.s])delete draft.stars[b.dataset.s];draft.err='';render();nextUnrated();break;
+  case 'star':keepDraft();draft.stars[b.dataset.s]=+b.dataset.n;delete draft.na[b.dataset.s];draft.err='';render();autoNext();break;
+  case 'na':keepDraft();draft.na[b.dataset.s]=!draft.na[b.dataset.s];if(draft.na[b.dataset.s])delete draft.stars[b.dataset.s];draft.err='';render();autoNext();break;
   case 'submit':keepDraft();submitRating();break;
   case 'msgRead':api('msg_read',{id:id}).then(done('Thanks')).catch(fail);break;
   case 'fbNew':ui.fbFor=ui.fbFor===id?null:id;render();break;
@@ -460,7 +540,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
 });
 function submitRating(){var s=shift(ui.shiftId),gs=goalsOf(s.client_id),all=[];gs.forEach(function(g){all=all.concat(stratsOf(g.id))});
   if(draft.skip){if(!draft.skipR){draft.err='Pick a reason';render();return}}
-  else{var left=all.filter(function(x){return !draft.stars[x.id]&&!draft.na[x.id]}).length;if(left){draft.err=left+' still to rate';render();return}if(!all.some(function(x){return draft.stars[x.id]})){draft.err='Rate at least one strategy, or choose "Goals weren’t worked on"';render();return}}
+  else{var left=all.filter(function(x){return !draft.stars[x.id]&&!draft.na[x.id]}).length;if(left){draft.err=left+' still to rate. Swipe back to finish them.';render();return}if(!all.some(function(x){return draft.stars[x.id]})){draft.err='Rate at least one strategy, or choose "Goals weren’t worked on"';render();return}}
   ui.busy=true;render();
   var items=all.map(function(x){return{strategy_id:x.id,stars:draft.stars[x.id]||null,na:!!draft.na[x.id]}});
   api('rate',{shift_id:s.id,items:draft.skip?[]:items,skip:draft.skip?draft.skipR:'',note:draft.note,feedback:draft.fb,feedback_goal:draft.fbGoal}).then(function(j){ui.busy=false;if(j.ok){draft=null;return reload().then(function(){go('done')})}draft.err=j.error==='preview_read_only'?'Preview only: ratings aren’t saved':'Didn’t send ('+(j.error||'error')+'). Please try again.';render()}).catch(function(){ui.busy=false;draft.err='No connection. Your ratings are still here; try Send again.';render()})}
