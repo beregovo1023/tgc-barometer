@@ -117,6 +117,11 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0 14px;overflow-x:auto}
 .tabs button{border:0;background:none;padding:11px 13px;font-weight:600;font-size:14.5px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--amber)}
+.tabs{scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:3}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
+.cdeck{align-items:flex-start;gap:16px;padding:0;transition:height .2s ease}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0}
+.cdeck2{align-items:flex-start;gap:12px;padding:0 0 4px}
+.swipehint{font-size:13px;color:var(--mute);text-align:center;margin:-6px 0 10px}
 .fb{border-top:1px solid var(--line);padding:14px 0}.fb:first-child{border-top:0;padding-top:0}
 .empty{text-align:center;padding:22px 14px;color:var(--mute)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--navy-ink);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
@@ -313,7 +318,7 @@ function carerHome(){
     (opt.length?'<details><summary class="btn link">'+opt.length+' other recent shift'+(opt.length>1?'s':'')+' you can rate (optional)</summary><div class="opts" style="margin-top:8px">'+opt.map(card).join('')+'</div></details>':'')+
     '<div class="row"><button class="btn" data-a="history">Your rating history</button></div></div></div>';
   var cids=Object.keys(D().clients.reduce(function(a,c){a[c.id]=1;return a},{}));
-  o+='<h2>How your clients are going</h2><div class="stack">'+cids.map(function(cid){var c=client(cid);return '<div class="card"><div class="spread"><h3>'+h(c.name)+'</h3><div class="row"><button class="btn sml" data-a="plan" data-id="'+h(cid)+'">Goals and strategies</button><button class="btn sml" data-a="fbNew" data-id="'+h(cid)+'">Suggest a change</button></div></div>'+(ui.fbFor===cid?fbForm(cid):'')+trendBlock(cid)+'</div>'}).join('')+'</div>';
+  var many=cids.length>1;o+='<h2>How your clients are going</h2>'+(many?'<p class="swipehint" style="text-align:left;margin:-4px 0 8px">Swipe left or right to see each client</p>':'')+'<div class="'+(many?'deck cdeck2':'stack')+'">'+cids.map(function(cid){var c=client(cid);return '<div class="card'+(many?' page':'')+'" style="'+(many?'flex-basis:92%':'')+'"><div class="spread"><h3>'+h(c.name)+'</h3><div class="row"><button class="btn sml" data-a="plan" data-id="'+h(cid)+'">Goals and strategies</button><button class="btn sml" data-a="fbNew" data-id="'+h(cid)+'">Suggest a change</button></div></div>'+(ui.fbFor===cid?fbForm(cid):'')+trendBlock(cid)+'</div>'}).join('')+'</div>';
   var fbs=D().feedback;
   if(fbs.length)o+='<h2>Your suggestions</h2><div class="card">'+fbs.map(function(f){var st=FBST[f.status]||['',''];return '<div class="fb"><div class="spread"><b>'+h(client(f.client_id).name)+'</b><span class="chip '+st[1]+'">'+h(st[0])+'</span></div><p style="margin:6px 0">'+h(f.text)+'</p><div class="sm mute">'+h(dDay(f.at))+'</div>'+(f.response?'<div class="note" style="margin-top:8px"><b>'+h(first(f.handled_by||'Coordinator'))+':</b> '+h(f.response)+'</div>':'')+'</div>'}).join('')+'</div>';
   return o;
@@ -402,16 +407,19 @@ function fbItem(f){var c=client(f.client_id),g=D().goals.filter(function(x){retu
   else o+='<div style="margin-top:6px"><button class="btn link" data-a="fbStatus" data-id="'+h(f.id)+'" data-s="open">Reopen</button></div>';
   return o+'</div>'}
 
+var CTABS=[['goals','Goals and strategies'],['progress','Progress'],['shifts','Shifts'],['messages','Messages to carers'],['settings','Rating rule and review'],['history','Change history']];
 function clientView(){var c=client(ui.clientId);
   var o='<button class="btn link" data-a="home">← All participants</button><p class="row" style="margin:4px 0 4px">'+(c.ndis?'<span class="chip ok">NDIS participant</span>':'')+'<span class="mute">'+h(c.suburb||'')+' · Coordinator: '+h(c.coordinator||'')+'</span></p>';
-  o+='<div class="tabs" role="tablist">'+[['goals','Goals and strategies'],['progress','Progress'],['shifts','Shifts'],['messages','Messages to carers'],['settings','Rating rule and review'],['history','Change history']].map(function(x){return '<button role="tab" aria-selected="'+(ui.tab===x[0])+'" data-a="tab" data-id="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
-  if(ui.tab==='goals')o+=goalsEditor(c);
-  if(ui.tab==='progress')o+='<div class="card">'+trendBlock(c.id)+'</div>'+carerTable(c.id)+latestRatings(c.id);
-  if(ui.tab==='shifts')o+=shiftTable(c.id);
-  if(ui.tab==='messages')o+=msgPanel(c);
-  if(ui.tab==='settings')o+=settingsPanel(c);
-  if(ui.tab==='history')o+=historyList(c.id);
+  o+='<div class="tabs" role="tablist" id="tabbar">'+CTABS.map(function(x){return '<button role="tab" aria-selected="'+(ui.tab===x[0])+'" data-a="tab" data-id="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="swipehint">Swipe left or right to move between sections</p>';
+  var body={goals:goalsEditor(c),progress:'<div class="card">'+trendBlock(c.id)+'</div>'+carerTable(c.id)+latestRatings(c.id),shifts:shiftTable(c.id),messages:msgPanel(c),settings:settingsPanel(c),history:historyList(c.id)};
+  o+='<div class="deck cdeck" id="cdeck">'+CTABS.map(function(x){return '<section class="page" data-tab="'+x[0]+'">'+body[x[0]]+'</section>'}).join('')+'</div>';
   return o}
+function tabIndex(){for(var i=0;i<CTABS.length;i++)if(CTABS[i][0]===ui.tab)return i;return 0}
+function fitDeck(){var d=$('cdeck');if(!d)return;var p=d.children[tabIndex()];if(p)d.style.height=p.offsetHeight+'px'}
+function tabSync(){var bs=document.querySelectorAll('#tabbar button');for(var k=0;k<bs.length;k++){var on=bs[k].dataset.id===ui.tab;bs[k].setAttribute('aria-selected',on);if(on&&bs[k].scrollIntoView)bs[k].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}}
+function goTab(id,smooth){var d=$('cdeck');ui.tab=id;if(!d)return render();var i=tabIndex();d.scrollTo({left:i*(d.clientWidth+16),behavior:smooth?'smooth':'auto'});tabSync();fitDeck()}
+document.addEventListener('scroll',function(e){if(e.target&&e.target.id==='cdeck'){var d=e.target,i=Math.round(d.scrollLeft/(d.clientWidth+16));if(CTABS[i]&&CTABS[i][0]!==ui.tab){ui.tab=CTABS[i][0];ui.editing=null;tabSync();fitDeck()}}},true);
+window.addEventListener('resize',function(){if($('cdeck'))goTab(ui.tab,false)});
 function reasonBox(){var fb=ui.fbLink?D().feedback.filter(function(f){return f.id===ui.fbLink})[0]:null;
   return '<div class="card" style="margin-bottom:14px">'+(fb?'<div class="note am" style="margin-bottom:8px">Changes you make now are recorded against '+h(first(fb.from))+'’s suggestion: "'+h(fb.text.slice(0,120))+'" <button class="btn link" data-a="fbUnlink">Stop linking</button></div>':'')+'<label class="f" for="reasonIn" style="margin-top:0">Reason for changes (recorded in the change history)</label><input id="reasonIn" type="text" value="'+h(ui.reason)+'" placeholder="e.g. Reviewed with Brent and his sister on 12 Dec; NDIS plan goal 2"></div>'}
 function goalsEditor(c){var gs=goalsOf(c.id),E=ui.editing||{};var o=reasonBox();
@@ -464,6 +472,7 @@ function render(){
   if(D().preview)html='<div class="note am spread" style="margin-bottom:14px"><span><b>Preview:</b> you are seeing '+h(me.name)+'’s screen. Nothing you do here is saved.</span>'+(store.get('tgc_goals_admin_s')?'<button class="btn sml" data-a="backAdmin">Back to my view</button>':'')+'</div>'+html;
   if((ui.view==='home'||!ui.view)&&!D().preview)html=notifCard()+html;
   $('hTitle').textContent=tt;$('hLede').textContent=ll;app.innerHTML=html;
+  var cd=$('cdeck');if(cd){cd.style.scrollBehavior='auto';cd.scrollLeft=tabIndex()*(cd.clientWidth+16);cd.style.scrollBehavior='';fitDeck();setTimeout(fitDeck,60);if(window.ResizeObserver){if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(function(){fitDeck()});[].forEach.call(cd.children,function(p){window._ro.observe(p)})}}
   var dk=$('deck');if(dk&&ui.slide){dk.style.scrollBehavior='auto';dk.scrollLeft=ui.slide*(dk.clientWidth+12);dk.style.scrollBehavior=''}
 }
 function go(v,extra){Object.assign(ui,{view:v},extra||{});window.scrollTo(0,0);render()}
@@ -516,7 +525,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   case 'fbSend':var tx=val('fbText').trim();if(!tx){toast('Write what should change');return}ui.fbFor=null;api('feedback_add',{client_id:id,goal_id:val('fbGoal'),text:tx}).then(done('Sent to the coordinator')).catch(fail);break;
   /* coordinator */
   case 'client':go('client',{clientId:id,tab:'goals',editing:null,confirm:null,freqEdit:null});break;
-  case 'tab':ui.tab=id;ui.editing=null;ui.confirm=null;render();break;
+  case 'tab':ui.editing=null;ui.confirm=null;goTab(id,true);break;
   case 'editGoal':reasonVal();ui.editing={kind:'goal',id:id};render();break;
   case 'editStrat':reasonVal();ui.editing={kind:'strat',id:id};render();break;
   case 'newStrat':reasonVal();ui.editing={kind:'newStrat',gid:id};render();setTimeout(function(){var x=$('eStrat');if(x)x.focus()},30);break;
