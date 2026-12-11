@@ -150,7 +150,7 @@ const SEC=[
  {k:'waiting',band:'Chasing',n:'Registrations waiting on families',d:'Opened or started, not finished, quiet for 2+ days',bg:'#eef8d0',fg:'#4d7c0f',ic:I.clip,late:5*D,act:'Open the enquiry',outs:['Called, family will finish','Left a message','Family not going ahead']},
  {k:'firstshift',band:'Carers',n:'New carers – first shifts',d:'Joined in the last 45 days, working now or in the next 3 days',bg:'#e7f6ec',fg:'#15803d',ic:I.star,late:D,act:'Open in ShiftCare',outs:['Called before shift','Checked in after shift','Passed to coordinator']},
  {k:'leave',n:'Carers away and coming back',d:'Leave in ShiftCare that ends or starts in the next 7 days',bg:'#e8f1fb',fg:'#1d4ed8',ic:I.sun,late:30*D,act:'Open in ShiftCare',outs:['Roster updated','Coordinator told','No change needed']},
- {k:'onboarding',n:'Onboarding not finished',d:'Added to ShiftCare in the last 60 days, not active yet',bg:'#f3eefc',fg:'#6d28d9',ic:I.clip,late:14*D,act:'Open in ShiftCare',outs:['Chased','Paperwork complete','Not going ahead']},
+ {k:'onboarding',n:'Onboarding not finished',d:'Added to ShiftCare in the last 60 days, not active yet',bg:'#f3eefc',fg:'#6d28d9',ic:I.clip,late:14*D,act:'Open in ShiftCare',outs:['Chased','Not currently needed','Paperwork complete','Not going ahead']},
  {k:'holiday',band:'Coming up',n:'Public holidays',d:'In the next 3 weeks',bg:'#fdf2e9',fg:'#c2410c',ic:I.gap,late:365*D,outs:['Rosters checked','Noted']}];
 const SOON='Coming next: carers not confirmed (arrival check) and missing progress notes.';
 let items=[], state={}, seenKeys=new Set(store.get('seen',[])), access=null, actor=store.get('actor',''), openSec=store.get('open',['missed','voicemail','gap','unassigned','handover']);
